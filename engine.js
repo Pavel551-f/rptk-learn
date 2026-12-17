@@ -84,7 +84,6 @@ const DIAGRAMS = {
       <polygon points="65,62 60,52 70,52" fill="#ff4b4b" />
       <text x="72" y="34" font-size="13" font-weight="bold" fill="#c92a2a">F</text>
       <text x="20" y="88" font-size="11" font-weight="bold" fill="#555">Сосредоточенная</text>
-
       <line x1="145" y1="66" x2="255" y2="66" stroke="#3c3c3c" stroke-width="3" />
       <line x1="145" y1="32" x2="255" y2="32" stroke="#1cb0f6" stroke-width="2" />
       <line x1="155" y1="32" x2="155" y2="62" stroke="#1cb0f6" stroke-width="1.8" />
@@ -107,7 +106,6 @@ const DIAGRAMS = {
       <line x1="30" y1="84" x2="30" y2="14" stroke="#3c3c3c" stroke-width="2" />
       <polygon points="30,14 26,22 34,22" fill="#3c3c3c" />
       <text x="18" y="18" font-size="12" font-weight="bold">y</text>
-
       <rect x="45" y="34" width="90" height="50" fill="#e9d5ff" stroke="#7e22ce" stroke-width="2" />
       <rect x="135" y="54" width="55" height="30" fill="#dbeafe" stroke="#1cb0f6" stroke-width="2" />
       <circle cx="90" cy="59" r="3.5" fill="#7e22ce" />
@@ -216,37 +214,30 @@ const DIAGRAMS = {
       <line x1="40" y1="64" x2="40" y2="24" stroke="#58cc02" stroke-width="2.8" />
       <polygon points="40,24 36,32 44,32" fill="#58cc02" />
       <text x="46" y="34" font-size="13" font-weight="bold" fill="#46a302">Rₐ</text>
-
       <line x1="104" y1="24" x2="104" y2="64" stroke="#1cb0f6" stroke-width="2.5" />
       <polygon points="104,64 100,56 108,56" fill="#1cb0f6" />
       <text x="98" y="20" font-size="12" font-weight="bold" fill="#0c5d85">P₁</text>
-
       <line x1="147" y1="24" x2="147" y2="64" stroke="#ff9600" stroke-width="2.5" />
       <polygon points="147,64 143,56 151,56" fill="#ff9600" />
       <text x="141" y="20" font-size="12" font-weight="bold" fill="#d97706">P₂</text>
-
       <line x1="190" y1="24" x2="190" y2="64" stroke="#ff4b4b" stroke-width="2.5" />
       <polygon points="190,64 186,56 194,56" fill="#ff4b4b" />
       <text x="184" y="20" font-size="12" font-weight="bold" fill="#c92a2a">P₃</text>
-
       <polygon points="255,68 245,84 265,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
       <line x1="241" y1="84" x2="269" y2="84" stroke="#3c3c3c" stroke-width="2" />
       <text x="262" y="62" font-size="13" font-weight="bold">B</text>
       <line x1="255" y1="64" x2="255" y2="24" stroke="#a855f7" stroke-width="2.8" />
       <polygon points="255,24 251,32 259,32" fill="#a855f7" />
       <text x="261" y="34" font-size="13" font-weight="bold" fill="#7e22ce">Rᵦ</text>
-
       <line x1="40" y1="92" x2="40" y2="122" stroke="#9ca3af" stroke-width="1.2" />
       <line x1="104" y1="92" x2="104" y2="104" stroke="#9ca3af" stroke-width="1.2" />
       <line x1="147" y1="92" x2="147" y2="104" stroke="#9ca3af" stroke-width="1.2" />
       <line x1="190" y1="92" x2="190" y2="104" stroke="#9ca3af" stroke-width="1.2" />
       <line x1="255" y1="92" x2="255" y2="122" stroke="#9ca3af" stroke-width="1.2" />
-
       <text x="64" y="102" font-size="10" font-weight="bold" fill="#555">1,5</text>
       <text x="120" y="102" font-size="10" font-weight="bold" fill="#555">1,0</text>
       <text x="163" y="102" font-size="10" font-weight="bold" fill="#555">1,0</text>
       <text x="215" y="102" font-size="10" font-weight="bold" fill="#555">1,5</text>
-
       <line x1="40" y1="116" x2="255" y2="116" stroke="#3c3c3c" stroke-width="1.5" />
       <text x="134" y="132" font-size="12" font-weight="bold" fill="#3c3c3c">L = 5 м</text>
     </svg>
@@ -262,18 +253,14 @@ const DIAGRAMS = {
       <line x1="105" y1="40" x2="105" y2="65" stroke="#1cb0f6" stroke-width="1.6" />
       <polygon points="105,65 102,60 108,60" fill="#1cb0f6" />
       <text x="80" y="34" font-size="12" font-weight="bold" fill="#0c5d85">q</text>
-
       <line x1="165" y1="30" x2="132" y2="64" stroke="#a855f7" stroke-width="2.6" />
       <polygon points="132,64 141,61 135,55" fill="#a855f7" />
       <text x="168" y="32" font-size="12" font-weight="bold" fill="#7e22ce">F₁ (60°)</text>
-
       <path d="M 192 52 A 14 14 0 1 1 180 56" fill="none" stroke="#ff9600" stroke-width="2.2" />
       <text x="184" y="38" font-size="12" font-weight="bold" fill="#d97706">M</text>
-
       <line x1="225" y1="24" x2="225" y2="64" stroke="#ff4b4b" stroke-width="2.6" />
       <polygon points="225,64 221,56 229,56" fill="#ff4b4b" />
       <text x="230" y="34" font-size="12" font-weight="bold" fill="#c92a2a">F₂</text>
-
       <polygon points="45,68 35,84 55,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
       <text x="28" y="98" font-size="12" font-weight="bold">A</text>
       <polygon points="205,68 195,84 215,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
@@ -292,7 +279,6 @@ const DIAGRAMS = {
       <line x1="35" y1="116" x2="35" y2="16" stroke="#3c3c3c" stroke-width="2" />
       <polygon points="35,16 31,24 39,24" fill="#3c3c3c" />
       <text x="22" y="22" font-size="12" font-weight="bold">y</text>
-
       <rect x="35" y="36" width="140" height="80" fill="rgba(168,85,247,0.14)" stroke="#7e22ce" stroke-width="2" />
       <polygon points="175,36 225,116 175,116" fill="rgba(28,176,246,0.16)" stroke="#1cb0f6" stroke-width="2" />
       <circle cx="105" cy="76" r="4" fill="#7e22ce" />
@@ -300,10 +286,54 @@ const DIAGRAMS = {
       <circle cx="192" cy="90" r="4" fill="#0c5d85" />
       <text x="198" y="88" font-size="12" font-weight="bold" fill="#0c5d85">C₂</text>
     </svg>
+  `,
+  task7: `
+    <svg width="285" height="145" viewBox="0 0 285 145" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="68" x2="245" y2="68" stroke="#3c3c3c" stroke-width="4" />
+      <rect x="40" y="38" width="85" height="30" fill="rgba(28,176,246,0.14)" stroke="#1cb0f6" stroke-width="1.5" />
+      <line x1="62" y1="38" x2="62" y2="65" stroke="#1cb0f6" stroke-width="1.5" />
+      <polygon points="62,65 59,60 65,60" fill="#1cb0f6" />
+      <line x1="83" y1="38" x2="83" y2="65" stroke="#1cb0f6" stroke-width="1.5" />
+      <polygon points="83,65 80,60 86,60" fill="#1cb0f6" />
+      <line x1="104" y1="38" x2="104" y2="65" stroke="#1cb0f6" stroke-width="1.5" />
+      <polygon points="104,65 101,60 107,60" fill="#1cb0f6" />
+      <text x="78" y="32" font-size="12" font-weight="bold" fill="#0c5d85">q</text>
+
+      <line x1="152" y1="28" x2="125" y2="65" stroke="#a855f7" stroke-width="2.6" />
+      <polygon points="125,65 134,62 128,57" fill="#a855f7" />
+      <text x="155" y="28" font-size="12" font-weight="bold" fill="#7e22ce">F₁</text>
+
+      <path d="M 185 52 A 13 13 0 1 1 174 56" fill="none" stroke="#ff9600" stroke-width="2.2" />
+      <text x="178" y="36" font-size="12" font-weight="bold" fill="#d97706">M</text>
+
+      <polygon points="40,68 30,84 50,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
+      <text x="24" y="98" font-size="12" font-weight="bold">A</text>
+      <polygon points="215,68 205,84 225,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
+      <text x="210" y="98" font-size="12" font-weight="bold">B</text>
+      <text x="90" y="122" font-size="11" font-weight="bold" fill="#555">Участки: a, a, 2a</text>
+    </svg>
+  `,
+  task8: `
+    <svg width="275" height="145" viewBox="0 0 275 145" xmlns="http://www.w3.org/2000/svg">
+      <line x1="35" y1="116" x2="245" y2="116" stroke="#3c3c3c" stroke-width="2" />
+      <polygon points="245,116 237,112 237,120" fill="#3c3c3c" />
+      <text x="249" y="120" font-size="12" font-weight="bold">x</text>
+      <line x1="35" y1="116" x2="35" y2="16" stroke="#3c3c3c" stroke-width="2" />
+      <polygon points="35,16 31,24 39,24" fill="#3c3c3c" />
+      <text x="22" y="22" font-size="12" font-weight="bold">y</text>
+
+      <rect x="35" y="36" width="160" height="80" fill="rgba(168,85,247,0.12)" stroke="#7e22ce" stroke-width="2" />
+      <circle cx="145" cy="76" r="24" fill="#ffffff" stroke="#ff4b4b" stroke-width="2" stroke-dasharray="4,3" />
+      <text x="131" y="80" font-size="11" font-weight="bold" fill="#c92a2a">вырез</text>
+      <circle cx="115" cy="76" r="3.5" fill="#7e22ce" />
+      <text x="108" y="68" font-size="11" font-weight="bold" fill="#7e22ce">C₁</text>
+      <circle cx="145" cy="76" r="3" fill="#c92a2a" />
+      <text x="149" y="108" font-size="11" font-weight="bold" fill="#c92a2a">C₂ (−S₂)</text>
+    </svg>
   `
 };
 
-const STORAGE_KEY = "rptk_techmech_v6";
+const STORAGE_KEY = "rptk_techmech_v7";
 
 let catalog = [];
 let activeCourse = null;
@@ -526,7 +556,7 @@ function renderTasksScreen() {
 
     <div class="unit-banner">
       <div>
-        <div class="unit-kicker">Практика из конспекта</div>
+        <div class="unit-kicker">Практика и примеры из тетради</div>
         <div class="unit-title">Задачи и решения</div>
       </div>
       <div class="unit-badge">📚 ${tasks.length} задач</div>
@@ -550,16 +580,16 @@ function renderTasksScreen() {
                 ${t.diagram && DIAGRAMS[t.diagram] ? `
                   <div class="diagram-wrap">${DIAGRAMS[t.diagram]}</div>
                 ` : ""}
-                <p style="margin:12px 0 8px;"><strong>Условие задачи:</strong> ${escapeHtml(t.condition)}</p>
+                <p style="margin:12px 0 8px;"><strong>Условие / пример:</strong> ${escapeHtml(t.condition)}</p>
                 <div><strong>Решение по шагам:</strong></div>
                 <ol class="solution-steps">
                   ${(t.steps || []).map((st) => `<li>${escapeHtml(st)}</li>`).join("")}
                 </ol>
-                ${t.answer ? `<div class="formula-box">Ответ: ${escapeHtml(t.answer)}</div>` : ""}
+                ${t.answer ? `<div class="formula-box">Ответ / итог: ${escapeHtml(t.answer)}</div>` : ""}
                 ${t.note ? `<div class="note-warn">${escapeHtml(t.note)}</div>` : ""}
                 <div class="action-row-inline">
                   <a class="small-btn primary" href="${searchUrl}" target="_blank" rel="noopener noreferrer">
-                    ▶ Найти видеоразбор по теме
+                    ▶ Найти разбор похожей задачи
                   </a>
                 </div>
               </div>
