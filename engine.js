@@ -115,221 +115,168 @@ const DIAGRAMS = {
       <circle cx="115" cy="63" r="4" fill="#ff4b4b" />
       <text x="121" y="75" font-size="12" font-weight="bold" fill="#c92a2a">C</text>
     </svg>
-  `,
-  task1: `
-    <svg width="280" height="150" viewBox="0 0 280 150" xmlns="http://www.w3.org/2000/svg">
-      <line x1="35" y1="120" x2="245" y2="120" stroke="#3c3c3c" stroke-width="2" />
-      <polygon points="245,120 237,116 237,124" fill="#3c3c3c" />
-      <text x="249" y="124" font-size="13" font-weight="bold" fill="#3c3c3c">x</text>
-      <line x1="140" y1="132" x2="140" y2="16" stroke="#3c3c3c" stroke-width="2" />
-      <polygon points="140,16 136,24 144,24" fill="#3c3c3c" />
-      <text x="126" y="22" font-size="13" font-weight="bold" fill="#3c3c3c">y</text>
-      <circle cx="140" cy="120" r="4" fill="#3c3c3c" />
-      <text x="136" y="137" font-size="13" font-weight="bold" fill="#3c3c3c">A</text>
-      <line x1="140" y1="120" x2="72" y2="52" stroke="#1cb0f6" stroke-width="3" />
-      <polygon points="72,52 75,62 82,55" fill="#1cb0f6" />
-      <text x="64" y="46" font-size="14" font-weight="bold" fill="#0c5d85">F</text>
-      <path d="M 105 120 A 35 35 0 0 1 115 95" fill="none" stroke="#777" stroke-width="1.5" />
-      <text x="82" y="108" font-size="12" font-weight="bold" fill="#555">45°</text>
-      <line x1="140" y1="120" x2="168" y2="62" stroke="#a855f7" stroke-width="3" />
-      <polygon points="168,62 160,68 169,72" fill="#a855f7" />
-      <text x="150" y="80" font-size="14" font-weight="bold" fill="#7e22ce">Q</text>
-      <path d="M 140 85 A 35 35 0 0 1 157 89" fill="none" stroke="#777" stroke-width="1.5" />
-      <text x="144" y="55" font-size="12" font-weight="bold" fill="#555">30°</text>
-      <line x1="140" y1="120" x2="215" y2="77" stroke="#58cc02" stroke-width="3" />
-      <polygon points="215,77 205,78 210,86" fill="#58cc02" />
-      <text x="218" y="74" font-size="14" font-weight="bold" fill="#46a302">P</text>
-      <path d="M 178 120 A 38 38 0 0 0 173 101" fill="none" stroke="#777" stroke-width="1.5" />
-      <text x="183" y="113" font-size="12" font-weight="bold" fill="#555">30°</text>
-    </svg>
-  `,
-  task2: `
-    <svg width="280" height="165" viewBox="0 0 280 165" xmlns="http://www.w3.org/2000/svg">
-      <line x1="30" y1="142" x2="245" y2="142" stroke="#3c3c3c" stroke-width="2" />
-      <polygon points="245,142 237,138 237,146" fill="#3c3c3c" />
-      <text x="249" y="146" font-size="13" font-weight="bold">x</text>
-      <line x1="115" y1="152" x2="115" y2="14" stroke="#3c3c3c" stroke-width="2" />
-      <polygon points="115,14 111,22 119,22" fill="#3c3c3c" />
-      <text x="101" y="20" font-size="13" font-weight="bold">y</text>
-      <line x1="138" y1="78" x2="138" y2="30" stroke="#1cb0f6" stroke-width="2.8" />
-      <polygon points="138,30 134,38 142,38" fill="#1cb0f6" />
-      <text x="144" y="42" font-size="13" font-weight="bold" fill="#0c5d85">F₁</text>
-      <line x1="168" y1="76" x2="134" y2="110" stroke="#ff9600" stroke-width="2.8" />
-      <polygon points="134,110 143,107 137,101" fill="#ff9600" />
-      <text x="132" y="92" font-size="13" font-weight="bold" fill="#d97706">F₂</text>
-      <text x="155" y="106" font-size="11" font-weight="bold" fill="#555">45°</text>
-      <line x1="172" y1="72" x2="218" y2="45" stroke="#a855f7" stroke-width="2.8" />
-      <polygon points="218,45 208,46 213,54" fill="#a855f7" />
-      <text x="220" y="44" font-size="13" font-weight="bold" fill="#7e22ce">F₃</text>
-      <text x="192" y="43" font-size="11" font-weight="bold" fill="#555">30°</text>
-      <line x1="232" y1="122" x2="180" y2="122" stroke="#ff4b4b" stroke-width="2.8" />
-      <polygon points="180,122 188,118 188,126" fill="#ff4b4b" />
-      <text x="202" y="115" font-size="13" font-weight="bold" fill="#c92a2a">F₄</text>
-      <line x1="252" y1="84" x2="252" y2="34" stroke="#58cc02" stroke-width="2.8" />
-      <polygon points="252,34 248,42 256,42" fill="#58cc02" />
-      <text x="257" y="44" font-size="13" font-weight="bold" fill="#46a302">F₅</text>
-    </svg>
-  `,
-  task3: `
-    <svg width="290" height="145" viewBox="0 0 290 145" xmlns="http://www.w3.org/2000/svg">
-      <line x1="45" y1="68" x2="245" y2="68" stroke="#3c3c3c" stroke-width="4" />
-      <polygon points="45,68 35,84 55,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
-      <line x1="31" y1="84" x2="59" y2="84" stroke="#3c3c3c" stroke-width="2" />
-      <text x="28" y="62" font-size="13" font-weight="bold">A</text>
-      <line x1="45" y1="64" x2="45" y2="26" stroke="#58cc02" stroke-width="2.8" />
-      <polygon points="45,26 41,34 49,34" fill="#58cc02" />
-      <text x="51" y="36" font-size="13" font-weight="bold" fill="#46a302">Rₐ</text>
-      <line x1="95" y1="26" x2="95" y2="64" stroke="#1cb0f6" stroke-width="2.8" />
-      <polygon points="95,64 91,56 99,56" fill="#1cb0f6" />
-      <text x="101" y="38" font-size="13" font-weight="bold" fill="#0c5d85">P₁</text>
-      <text x="83" y="82" font-size="12" font-weight="bold">C</text>
-      <line x1="195" y1="26" x2="195" y2="64" stroke="#ff9600" stroke-width="2.8" />
-      <polygon points="195,64 191,56 199,56" fill="#ff9600" />
-      <text x="201" y="38" font-size="13" font-weight="bold" fill="#d97706">P₂</text>
-      <text x="183" y="82" font-size="12" font-weight="bold">D</text>
-      <polygon points="245,68 235,84 255,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
-      <line x1="231" y1="84" x2="259" y2="84" stroke="#3c3c3c" stroke-width="2" />
-      <text x="253" y="62" font-size="13" font-weight="bold">B</text>
-      <line x1="245" y1="64" x2="245" y2="26" stroke="#a855f7" stroke-width="2.8" />
-      <polygon points="245,26 241,34 249,34" fill="#a855f7" />
-      <text x="251" y="36" font-size="13" font-weight="bold" fill="#7e22ce">Rᵦ</text>
-      <line x1="45" y1="92" x2="45" y2="122" stroke="#9ca3af" stroke-width="1.2" />
-      <line x1="95" y1="92" x2="95" y2="122" stroke="#9ca3af" stroke-width="1.2" />
-      <line x1="195" y1="92" x2="195" y2="122" stroke="#9ca3af" stroke-width="1.2" />
-      <line x1="245" y1="92" x2="245" y2="122" stroke="#9ca3af" stroke-width="1.2" />
-      <line x1="45" y1="114" x2="95" y2="114" stroke="#555" stroke-width="1.5" />
-      <text x="56" y="131" font-size="11" font-weight="bold" fill="#555">0,5 м</text>
-      <line x1="95" y1="114" x2="195" y2="114" stroke="#555" stroke-width="1.5" />
-      <text x="131" y="131" font-size="11" font-weight="bold" fill="#555">1,0 м</text>
-      <line x1="195" y1="114" x2="245" y2="114" stroke="#555" stroke-width="1.5" />
-      <text x="206" y="131" font-size="11" font-weight="bold" fill="#555">0,5 м</text>
-    </svg>
-  `,
-  task4: `
-    <svg width="295" height="145" viewBox="0 0 295 145" xmlns="http://www.w3.org/2000/svg">
-      <line x1="40" y1="68" x2="255" y2="68" stroke="#3c3c3c" stroke-width="4" />
-      <polygon points="40,68 30,84 50,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
-      <line x1="26" y1="84" x2="54" y2="84" stroke="#3c3c3c" stroke-width="2" />
-      <text x="24" y="62" font-size="13" font-weight="bold">A</text>
-      <line x1="40" y1="64" x2="40" y2="24" stroke="#58cc02" stroke-width="2.8" />
-      <polygon points="40,24 36,32 44,32" fill="#58cc02" />
-      <text x="46" y="34" font-size="13" font-weight="bold" fill="#46a302">Rₐ</text>
-      <line x1="104" y1="24" x2="104" y2="64" stroke="#1cb0f6" stroke-width="2.5" />
-      <polygon points="104,64 100,56 108,56" fill="#1cb0f6" />
-      <text x="98" y="20" font-size="12" font-weight="bold" fill="#0c5d85">P₁</text>
-      <line x1="147" y1="24" x2="147" y2="64" stroke="#ff9600" stroke-width="2.5" />
-      <polygon points="147,64 143,56 151,56" fill="#ff9600" />
-      <text x="141" y="20" font-size="12" font-weight="bold" fill="#d97706">P₂</text>
-      <line x1="190" y1="24" x2="190" y2="64" stroke="#ff4b4b" stroke-width="2.5" />
-      <polygon points="190,64 186,56 194,56" fill="#ff4b4b" />
-      <text x="184" y="20" font-size="12" font-weight="bold" fill="#c92a2a">P₃</text>
-      <polygon points="255,68 245,84 265,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
-      <line x1="241" y1="84" x2="269" y2="84" stroke="#3c3c3c" stroke-width="2" />
-      <text x="262" y="62" font-size="13" font-weight="bold">B</text>
-      <line x1="255" y1="64" x2="255" y2="24" stroke="#a855f7" stroke-width="2.8" />
-      <polygon points="255,24 251,32 259,32" fill="#a855f7" />
-      <text x="261" y="34" font-size="13" font-weight="bold" fill="#7e22ce">Rᵦ</text>
-      <line x1="40" y1="92" x2="40" y2="122" stroke="#9ca3af" stroke-width="1.2" />
-      <line x1="104" y1="92" x2="104" y2="104" stroke="#9ca3af" stroke-width="1.2" />
-      <line x1="147" y1="92" x2="147" y2="104" stroke="#9ca3af" stroke-width="1.2" />
-      <line x1="190" y1="92" x2="190" y2="104" stroke="#9ca3af" stroke-width="1.2" />
-      <line x1="255" y1="92" x2="255" y2="122" stroke="#9ca3af" stroke-width="1.2" />
-      <text x="64" y="102" font-size="10" font-weight="bold" fill="#555">1,5</text>
-      <text x="120" y="102" font-size="10" font-weight="bold" fill="#555">1,0</text>
-      <text x="163" y="102" font-size="10" font-weight="bold" fill="#555">1,0</text>
-      <text x="215" y="102" font-size="10" font-weight="bold" fill="#555">1,5</text>
-      <line x1="40" y1="116" x2="255" y2="116" stroke="#3c3c3c" stroke-width="1.5" />
-      <text x="134" y="132" font-size="12" font-weight="bold" fill="#3c3c3c">L = 5 м</text>
-    </svg>
-  `,
-  task5: `
-    <svg width="285" height="145" viewBox="0 0 285 145" xmlns="http://www.w3.org/2000/svg">
-      <line x1="45" y1="68" x2="245" y2="68" stroke="#3c3c3c" stroke-width="4" />
-      <rect x="45" y="40" width="80" height="28" fill="rgba(28,176,246,0.14)" stroke="#1cb0f6" stroke-width="1.5" />
-      <line x1="65" y1="40" x2="65" y2="65" stroke="#1cb0f6" stroke-width="1.6" />
-      <polygon points="65,65 62,60 68,60" fill="#1cb0f6" />
-      <line x1="85" y1="40" x2="85" y2="65" stroke="#1cb0f6" stroke-width="1.6" />
-      <polygon points="85,65 82,60 88,60" fill="#1cb0f6" />
-      <line x1="105" y1="40" x2="105" y2="65" stroke="#1cb0f6" stroke-width="1.6" />
-      <polygon points="105,65 102,60 108,60" fill="#1cb0f6" />
-      <text x="80" y="34" font-size="12" font-weight="bold" fill="#0c5d85">q</text>
-      <line x1="165" y1="30" x2="132" y2="64" stroke="#a855f7" stroke-width="2.6" />
-      <polygon points="132,64 141,61 135,55" fill="#a855f7" />
-      <text x="168" y="32" font-size="12" font-weight="bold" fill="#7e22ce">F₁ (60°)</text>
-      <path d="M 192 52 A 14 14 0 1 1 180 56" fill="none" stroke="#ff9600" stroke-width="2.2" />
-      <text x="184" y="38" font-size="12" font-weight="bold" fill="#d97706">M</text>
-      <line x1="225" y1="24" x2="225" y2="64" stroke="#ff4b4b" stroke-width="2.6" />
-      <polygon points="225,64 221,56 229,56" fill="#ff4b4b" />
-      <text x="230" y="34" font-size="12" font-weight="bold" fill="#c92a2a">F₂</text>
-      <polygon points="45,68 35,84 55,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
-      <text x="28" y="98" font-size="12" font-weight="bold">A</text>
-      <polygon points="205,68 195,84 215,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
-      <text x="200" y="98" font-size="12" font-weight="bold">B</text>
-      <line x1="205" y1="64" x2="205" y2="34" stroke="#58cc02" stroke-width="2.5" />
-      <polygon points="205,34 201,42 209,42" fill="#58cc02" />
-      <text x="210" y="54" font-size="12" font-weight="bold" fill="#46a302">Rᵦ</text>
-      <text x="108" y="122" font-size="11" font-weight="bold" fill="#555">Участки: a, 2a, a, a</text>
-    </svg>
-  `,
-  task6: `
-    <svg width="275" height="145" viewBox="0 0 275 145" xmlns="http://www.w3.org/2000/svg">
-      <line x1="35" y1="116" x2="245" y2="116" stroke="#3c3c3c" stroke-width="2" />
-      <polygon points="245,116 237,112 237,120" fill="#3c3c3c" />
-      <text x="249" y="120" font-size="12" font-weight="bold">x</text>
-      <line x1="35" y1="116" x2="35" y2="16" stroke="#3c3c3c" stroke-width="2" />
-      <polygon points="35,16 31,24 39,24" fill="#3c3c3c" />
-      <text x="22" y="22" font-size="12" font-weight="bold">y</text>
-      <rect x="35" y="36" width="140" height="80" fill="rgba(168,85,247,0.14)" stroke="#7e22ce" stroke-width="2" />
-      <polygon points="175,36 225,116 175,116" fill="rgba(28,176,246,0.16)" stroke="#1cb0f6" stroke-width="2" />
-      <circle cx="105" cy="76" r="4" fill="#7e22ce" />
-      <text x="98" y="69" font-size="12" font-weight="bold" fill="#7e22ce">C₁</text>
-      <circle cx="192" cy="90" r="4" fill="#0c5d85" />
-      <text x="198" y="88" font-size="12" font-weight="bold" fill="#0c5d85">C₂</text>
-    </svg>
-  `,
-  task7: `
-    <svg width="285" height="145" viewBox="0 0 285 145" xmlns="http://www.w3.org/2000/svg">
-      <line x1="40" y1="68" x2="245" y2="68" stroke="#3c3c3c" stroke-width="4" />
-      <rect x="40" y="38" width="85" height="30" fill="rgba(28,176,246,0.14)" stroke="#1cb0f6" stroke-width="1.5" />
-      <line x1="62" y1="38" x2="62" y2="65" stroke="#1cb0f6" stroke-width="1.5" />
-      <polygon points="62,65 59,60 65,60" fill="#1cb0f6" />
-      <line x1="83" y1="38" x2="83" y2="65" stroke="#1cb0f6" stroke-width="1.5" />
-      <polygon points="83,65 80,60 86,60" fill="#1cb0f6" />
-      <line x1="104" y1="38" x2="104" y2="65" stroke="#1cb0f6" stroke-width="1.5" />
-      <polygon points="104,65 101,60 107,60" fill="#1cb0f6" />
-      <text x="78" y="32" font-size="12" font-weight="bold" fill="#0c5d85">q</text>
-      <line x1="152" y1="28" x2="125" y2="65" stroke="#a855f7" stroke-width="2.6" />
-      <polygon points="125,65 134,62 128,57" fill="#a855f7" />
-      <text x="155" y="28" font-size="12" font-weight="bold" fill="#7e22ce">F₁</text>
-      <path d="M 185 52 A 13 13 0 1 1 174 56" fill="none" stroke="#ff9600" stroke-width="2.2" />
-      <text x="178" y="36" font-size="12" font-weight="bold" fill="#d97706">M</text>
-      <polygon points="40,68 30,84 50,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
-      <text x="24" y="98" font-size="12" font-weight="bold">A</text>
-      <polygon points="215,68 205,84 225,84" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
-      <text x="210" y="98" font-size="12" font-weight="bold">B</text>
-      <text x="90" y="122" font-size="11" font-weight="bold" fill="#555">Участки: a, a, 2a</text>
-    </svg>
-  `,
-  task8: `
-    <svg width="275" height="145" viewBox="0 0 275 145" xmlns="http://www.w3.org/2000/svg">
-      <line x1="35" y1="116" x2="245" y2="116" stroke="#3c3c3c" stroke-width="2" />
-      <polygon points="245,116 237,112 237,120" fill="#3c3c3c" />
-      <text x="249" y="120" font-size="12" font-weight="bold">x</text>
-      <line x1="35" y1="116" x2="35" y2="16" stroke="#3c3c3c" stroke-width="2" />
-      <polygon points="35,16 31,24 39,24" fill="#3c3c3c" />
-      <text x="22" y="22" font-size="12" font-weight="bold">y</text>
-      <rect x="35" y="36" width="160" height="80" fill="rgba(168,85,247,0.12)" stroke="#7e22ce" stroke-width="2" />
-      <circle cx="145" cy="76" r="24" fill="#ffffff" stroke="#ff4b4b" stroke-width="2" stroke-dasharray="4,3" />
-      <text x="131" y="80" font-size="11" font-weight="bold" fill="#c92a2a">вырез</text>
-      <circle cx="115" cy="76" r="3.5" fill="#7e22ce" />
-      <text x="108" y="68" font-size="11" font-weight="bold" fill="#7e22ce">C₁</text>
-      <circle cx="145" cy="76" r="3" fill="#c92a2a" />
-      <text x="149" y="108" font-size="11" font-weight="bold" fill="#c92a2a">C₂ (−S₂)</text>
-    </svg>
   `
 };
 
-const STORAGE_KEY = "rptk_techmech_v9";
+const SECTION_TESTS = [
+  {
+    id: "statics",
+    sectionBadge: "Раздел 1",
+    title: "Статика",
+    subtitle: "Итоговый тест по конспектам раздела",
+    enabled: true,
+    passScore: 80,
+    questions: [
+      {
+        type: "quiz",
+        diagram: "resultant",
+        question: "Как определяется равнодействующая R двух сходящихся сил F₁ и F₂?",
+        options: [
+          "По правилу параллелограмма: R = F₁ + F₂ (геометрическая сумма)",
+          "Только алгебраической суммой модулей: R = |F₁| + |F₂|",
+          "Произведением модулей на cos α",
+          "Разностью меньшей силы из большей"
+        ],
+        correct: 0,
+        explain: "Силы — векторы, поэтому равнодействующая находится геометрическим сложением (по правилу параллелограмма или треугольника)."
+      },
+      {
+        type: "quiz",
+        diagram: "supports",
+        question: "Какие реакции возникают в жёсткой заделке на плоскости?",
+        options: [
+          "Только одна нормальная реакция N",
+          "Две составляющие силы (X, Y) и реактивный момент M",
+          "Только натяжение нити T",
+          "Горизонтальная реакция X и вертикальная Y без момента"
+        ],
+        correct: 1,
+        explain: "Жёсткая заделка запрещает смещения по X и Y, а также поворот — поэтому возникают X, Y и момент M."
+      },
+      {
+        type: "quiz",
+        diagram: "projections",
+        question: "Чему равна проекция силы F на ось X, если угол между силой и положительным направлением оси равен α?",
+        options: [
+          "Fx = F · sin α",
+          "Fx = F · tg α",
+          "Fx = F · cos α",
+          "Fx = F / cos α"
+        ],
+        correct: 2,
+        explain: "Прилежащий к углу α катет равен гипотенузе на косинус: Fx = F · cos α."
+      },
+      {
+        type: "quiz",
+        diagram: "moment",
+        question: "Что такое плечо силы h относительно точки O?",
+        options: [
+          "Длина отрезка от точки O до начала вектора F",
+          "Кратчайшее расстояние (перпендикуляр) от точки O до линии действия силы",
+          "Проекция силы на ось вращения",
+          "Расстояние до центра тяжести балки"
+        ],
+        correct: 1,
+        explain: "Плечо силы h — это длина перпендикуляра, опущенного из центра O на линию действия силы."
+      },
+      {
+        type: "quiz",
+        diagram: "couple",
+        question: "Чему равен момент пары сил F, действующих на плече d?",
+        options: [
+          "M = F / d",
+          "M = F · d (с учётом знака вращения)",
+          "M = 2 · F · d",
+          "M = F · d²"
+        ],
+        correct: 1,
+        explain: "Главный вектор пары равен нулю, а её момент равен произведению модуля силы на расстояние между линиями действия: M = ±F · d."
+      },
+      {
+        type: "quiz",
+        diagram: "loads",
+        question: "Как заменить равномерно распределённую нагрузку q (кН/м) на участке длиной l сосредоточенной силой?",
+        options: [
+          "Q = q / l, приложена в левом краю",
+          "Q = q · l, приложена в середине участка (l / 2)",
+          "Q = q · l², приложена в правом краю",
+          "Q = q + l, приложена в центре масс опоры"
+        ],
+        correct: 1,
+        explain: "Равнодействующая равномерной нагрузки равна Q = q · l и приложена в центре тяжести участка (на расстоянии l/2)."
+      },
+      {
+        type: "quiz",
+        diagram: "centroid",
+        question: "По какой формуле вычисляется координата x_C центра тяжести составного плоского сечения?",
+        options: [
+          "x_C = (x₁ + x₂) / 2",
+          "x_C = (A₁·x₁ + A₂·x₂) / (A₁ + A₂)",
+          "x_C = (A₁ + A₂) / (x₁ + x₂)",
+          "x_C = (A₁·x₁ − A₂·x₂) / A₁"
+        ],
+        correct: 1,
+        explain: "Координата центра тяжести — это отношение суммы статических моментов частей к сумме их площадей."
+      },
+      {
+        type: "quiz",
+        question: "Сколько независимых уравнений равновесия имеет произвольная плоская система сил?",
+        options: [
+          "Два: ∑Fx = 0 и ∑Fy = 0",
+          "Три: ∑Fx = 0, ∑Fy = 0 и ∑M_O = 0",
+          "Одно: ∑M_O = 0",
+          "Четыре: два по силам и два по моментам"
+        ],
+        correct: 1,
+        explain: "Для произвольной плоской системы сил нужно три уравнения: проекции на две оси и сумма моментов относительно точки."
+      },
+      {
+        type: "quiz",
+        question: "Зачем при расчёте опорных реакций балки берут сумму моментов относительно опоры A (∑M_A = 0)?",
+        options: [
+          "Чтобы сразу обнулить реакции опоры A и найти реакцию второй опоры",
+          "Чтобы определить длину пролёта балки",
+          "Чтобы проверить прочность материала на сдвиг",
+          "Чтобы не учитывать распределённую нагрузку"
+        ],
+        correct: 0,
+        explain: "Линии действия реакций шарнирной опоры A проходят через точку A, их плечи равны 0 — уравнение ∑M_A = 0 сразу даёт реакцию второй опоры."
+      },
+      {
+        type: "quiz",
+        question: "Как учитывается отверстие (вырез) при нахождении центра тяжести пластины?",
+        options: [
+          "Игнорируется, берётся только внешний контур",
+          "Прибавляется как дополнительная положительная площадь",
+          "Учитывается с отрицательной площадью (−A_выреза) в сумме площадей и статических моментов",
+          "Делится пополам между опорами"
+        ],
+        correct: 2,
+        explain: "Метод отрицательных площадей: вырез вычитается из полной фигуры с учётом координат его собственного центра."
+      }
+    ]
+  },
+  {
+    id: "kinematics",
+    sectionBadge: "Раздел 2",
+    title: "Кинематика",
+    subtitle: "Скорости, ускорения и траектории (скоро)",
+    enabled: false,
+    passScore: 80,
+    questions: []
+  },
+  {
+    id: "dynamics",
+    sectionBadge: "Раздел 3",
+    title: "Динамика",
+    subtitle: "Законы Ньютона, работа и энергия (скоро)",
+    enabled: false,
+    passScore: 80,
+    questions: []
+  }
+];
+
+const STORAGE_KEY = "rptk_techmech_v10";
 
 let catalog = [];
 let activeCourse = null;
@@ -342,6 +289,7 @@ function loadData() {
     streak: 0,
     lastDate: null,
     doneIds: [],
+    sectionResults: {},
     infoOpen: false,
     profileName: "Студент РПТК",
     theme: "light",
@@ -382,9 +330,11 @@ function updateStreak() {
 }
 
 function getCourseScore() {
-  if (data.doneIds.length === 0) return 0;
-  const step = activeCourse?.pointsPerLesson ?? 0.2;
-  return Number(Math.min(5.0, data.doneIds.length * step).toFixed(1));
+  const totalSections = SECTION_TESTS.filter((s) => s.enabled).length || 1;
+  const passedCount = SECTION_TESTS.filter((s) => data.sectionResults?.[s.id]?.passed).length;
+  if (passedCount === 0 && data.doneIds.length === 0) return 0;
+  const ratio = Math.max(passedCount / totalSections, data.doneIds.length / Math.max(1, lessons.length));
+  return Number(Math.min(5.0, ratio * 5.0).toFixed(1));
 }
 
 function formatRuNum(val) {
@@ -434,9 +384,9 @@ function renderStatusBar() {
 function renderCoursePopover() {
   if (!popoverVisible) return "";
   const curr = getCourseScore();
-  const step = activeCourse?.pointsPerLesson ?? 0.2;
-  const next = Number(Math.min(5.0, curr + step).toFixed(1));
-  const pct = Math.min(100, Math.round((data.doneIds.length / Math.max(1, lessons.length)) * 100));
+  const passedCount = SECTION_TESTS.filter((s) => data.sectionResults?.[s.id]?.passed).length;
+  const enabledCount = SECTION_TESTS.filter((s) => s.enabled).length;
+  const pct = Math.min(100, Math.round((passedCount / Math.max(1, enabledCount)) * 100));
   const icon = activeCourse?.icon || "📐";
   const title = activeCourse?.title || "Техмех";
 
@@ -455,8 +405,8 @@ function renderCoursePopover() {
 
       <div class="score-box" style="margin-bottom:0;">
         <div class="score-ends">
-          <span>${formatRuNum(curr)}</span>
-          <span>${formatRuNum(next)}</span>
+          <span>0,0</span>
+          <span>5,0</span>
         </div>
         <div class="score-track">
           <div class="score-fill" style="width:${pct}%"></div>
@@ -465,7 +415,7 @@ function renderCoursePopover() {
         <button class="link-btn" id="toggleScoreInfoBtn">ПОДРОБНЕЕ ОБ ОЦЕНКЕ (${escapeHtml(title.toUpperCase())})</button>
         ${data.infoOpen ? `
           <div class="score-details">
-            Оценка начинается с <strong>0,0</strong>. За каждый пройденный урок начисляется <strong>+${formatRuNum(step)}</strong> балла. Пройдено: <strong>${data.doneIds.length} из ${lessons.length}</strong>.
+            Текущая оценка: <strong>${formatRuNum(curr)}</strong>. Сдано разделов: <strong>${passedCount} из ${enabledCount}</strong> (порог зачёта — 80%).
           </div>
         ` : ""}
       </div>
@@ -500,6 +450,9 @@ function renderPathScreen() {
   screenMode = "path";
   syncDock("path");
 
+  const enabledSections = SECTION_TESTS.filter((s) => s.enabled);
+  const passedCount = enabledSections.filter((s) => data.sectionResults?.[s.id]?.passed).length;
+
   const container = document.getElementById("appContainer");
   container.innerHTML = `
     ${renderStatusBar()}
@@ -507,27 +460,40 @@ function renderPathScreen() {
 
     <div class="unit-banner">
       <div>
-        <div class="unit-kicker">${escapeHtml(activeCourse?.subtitle || "Раздел 1 · Статика")}</div>
-        <div class="unit-title">${escapeHtml(activeCourse?.fullTitle || "Техническая механика")}</div>
+        <div class="unit-kicker">Проверка знаний по конспектам</div>
+        <div class="unit-title">Тесты по разделам</div>
       </div>
-      <div class="unit-badge">${data.doneIds.length}/${lessons.length} уроков</div>
+      <div class="unit-badge">✅ ${passedCount}/${enabledSections.length} сдано</div>
     </div>
 
-    <div class="path-list">
-      ${lessons.map((lesson, idx) => {
-        const isDone = data.doneIds.includes(lesson.id);
-        const shiftClass = idx % 3 === 1 ? "shift-left" : idx % 3 === 2 ? "shift-right" : "";
-        const btnClass = isDone ? "done" : "";
-        const symbol = isDone ? "✓" : String(idx + 1);
+    <div class="cards-stack">
+      ${SECTION_TESTS.map((sec) => {
+        const res = data.sectionResults?.[sec.id];
+        const qCount = sec.questions.length;
+        const statusText = !sec.enabled
+          ? "Скоро появится"
+          : res
+            ? (res.passed ? `Сдан · ${res.percent}%` : `Не сдан · ${res.percent}% (нужно ${sec.passScore}%)`)
+            : `Не пройден · ${qCount} вопросов`;
 
         return `
-          <div class="path-node-row ${shiftClass}">
-            <div class="node-wrap" data-start="${idx}">
-              <button class="circle-btn ${btnClass}" aria-label="${escapeHtml(lesson.shortLabel)}">${symbol}</button>
-              <div class="node-label-simple">
-                <div class="node-lesson-name">${escapeHtml(lesson.shortLabel)}</div>
-                <div class="node-lesson-status ${isDone ? "done" : ""}">${isDone ? "Пройден" : "Не пройден"}</div>
+          <div class="card-box" style="${!sec.enabled ? "opacity:0.65;" : ""}">
+            <div class="card-head" style="cursor:default;">
+              <div>
+                <div class="unit-kicker" style="color:var(--purple);margin-bottom:2px;">${escapeHtml(sec.sectionBadge)}</div>
+                <div class="card-title">${escapeHtml(sec.title)}</div>
+                <div class="card-sub">${escapeHtml(sec.subtitle)}</div>
+                <div class="card-sub" style="margin-top:6px;font-weight:800;color:${res?.passed ? "var(--green)" : "var(--muted)"}">
+                  ${escapeHtml(statusText)}
+                </div>
               </div>
+              ${sec.enabled ? `
+                <button type="button" class="btn-3d ${res?.passed ? "" : "btn-blue"}" data-start-section="${sec.id}" style="padding:11px 16px;font-size:13px;white-space:nowrap;">
+                  ${res ? "Пересдать" : "Начать тест"}
+                </button>
+              ` : `
+                <span class="unit-badge" style="background:var(--surface-soft);color:var(--muted);">🔒</span>
+              `}
             </div>
           </div>
         `;
@@ -537,10 +503,10 @@ function renderPathScreen() {
 
   bindPopoverEvents(renderPathScreen);
 
-  document.querySelectorAll("[data-start]").forEach((el) => {
-    el.addEventListener("click", () => {
+  document.querySelectorAll("[data-start-section]").forEach((btn) => {
+    btn.addEventListener("click", () => {
       popoverVisible = false;
-      beginLesson(Number(el.getAttribute("data-start")));
+      beginSectionTest(btn.getAttribute("data-start-section"));
     });
   });
 }
@@ -677,6 +643,9 @@ function renderSettingsScreen() {
   syncDock("settings");
   applyTheme();
 
+  const passedCount = SECTION_TESTS.filter((s) => data.sectionResults?.[s.id]?.passed).length;
+  const enabledCount = SECTION_TESTS.filter((s) => s.enabled).length;
+
   const container = document.getElementById("appContainer");
   container.innerHTML = `
     ${renderStatusBar()}
@@ -730,8 +699,8 @@ function renderSettingsScreen() {
           <div class="mini-stat-val">⚡ ${data.xp} XP</div>
         </div>
         <div class="mini-stat-card">
-          <div class="mini-stat-label">Lessons:</div>
-          <div class="mini-stat-val">📘 ${data.doneIds.length}/${lessons.length}</div>
+          <div class="mini-stat-label">Tests:</div>
+          <div class="mini-stat-val">✅ ${passedCount}/${enabledCount}</div>
         </div>
       </div>
 
@@ -772,6 +741,7 @@ function renderSettingsScreen() {
       streak: 0,
       lastDate: null,
       doneIds: [],
+      sectionResults: {},
       infoOpen: false,
       profileName: data.profileName,
       theme: data.theme,
@@ -836,17 +806,18 @@ function renderPickerScreen() {
   });
 }
 
-function beginLesson(idx) {
-  const lesson = lessons[idx];
-  if (!lesson) return;
+function beginSectionTest(sectionId) {
+  const section = SECTION_TESTS.find((s) => s.id === sectionId && s.enabled);
+  if (!section || !section.questions.length) return;
   screenMode = "runner";
   syncDock("path");
 
   session = {
-    lesson,
-    queue: (lesson.steps || []).map((st) => ({ ...st, isRetry: false })),
-    totalBase: (lesson.steps || []).length,
+    section,
+    queue: section.questions.map((q, idx) => ({ ...q, qIndex: idx, isRetry: false })),
+    totalBase: section.questions.length,
     doneBase: 0,
+    firstTryCorrect: 0,
     mistakes: 0,
     gainedXp: 0,
     answered: false,
@@ -860,14 +831,12 @@ function renderStepScreen() {
   const container = document.getElementById("appContainer");
   const step = session.queue[0];
   const pct = Math.min(100, Math.round((session.doneBase / Math.max(1, session.totalBase)) * 100));
-  session.answered = step.type === "theory";
+  session.answered = false;
 
-  let badgeCls = "";
-  let badgeTxt = "Теория";
-  if (step.type === "quiz") {
-    badgeCls = step.isRetry ? "retry" : "quiz";
-    badgeTxt = step.isRetry ? "Повтор ошибки" : "Тест";
-  }
+  const badgeCls = step.isRetry ? "retry" : "quiz";
+  const badgeTxt = step.isRetry
+    ? "Повтор ошибки"
+    : `Вопрос ${Math.min(session.doneBase + 1, session.totalBase)} из ${session.totalBase}`;
 
   container.innerHTML = `
     <div class="runner-header">
@@ -877,42 +846,34 @@ function renderStepScreen() {
       </div>
     </div>
 
-    <span class="step-badge ${badgeCls}">${escapeHtml(badgeTxt)}</span>
+    <span class="step-badge ${badgeCls}">${escapeHtml(sectionBadgeLabel(badgeTxt))}</span>
 
-    ${step.type === "theory" ? `
-      <h2 class="question-heading">${escapeHtml(step.title)}</h2>
-      <div class="theory-box">
-        <div>${escapeHtml(step.text)}</div>
-        ${step.diagram && DIAGRAMS[step.diagram] ? `
-          <div class="diagram-wrap">${DIAGRAMS[step.diagram]}</div>
-        ` : ""}
-        ${step.formula ? `<div class="formula-box">${escapeHtml(step.formula)}</div>` : ""}
-      </div>
-    ` : `
-      <h2 class="question-heading">${escapeHtml(step.question)}</h2>
-      <div class="answers-stack">
-        ${(step.options || []).map((opt, i) => `
-          <button class="answer-btn" data-choice="${i}">${escapeHtml(opt)}</button>
-        `).join("")}
-      </div>
-      <div class="feedback-box" id="answerFeedback"></div>
-    `}
+    <h2 class="question-heading">${escapeHtml(step.question)}</h2>
+    ${step.diagram && DIAGRAMS[step.diagram] ? `
+      <div class="diagram-wrap" style="margin-bottom:14px;">${DIAGRAMS[step.diagram]}</div>
+    ` : ""}
+    <div class="answers-stack">
+      ${(step.options || []).map((opt, i) => `
+        <button class="answer-btn" data-choice="${i}">${escapeHtml(opt)}</button>
+      `).join("")}
+    </div>
+    <div class="feedback-box" id="answerFeedback"></div>
 
     <div class="runner-actions">
-      <button class="btn-3d" id="stepContinueBtn">
-        ${step.type === "theory" ? "Далее" : "Продолжить"}
-      </button>
+      <button class="btn-3d" id="stepContinueBtn">Продолжить</button>
     </div>
   `;
 
   document.getElementById("quitLessonBtn").addEventListener("click", renderPathScreen);
   document.getElementById("stepContinueBtn").addEventListener("click", nextStep);
 
-  if (step.type === "quiz") {
-    container.querySelectorAll("[data-choice]").forEach((btn) => {
-      btn.addEventListener("click", () => checkChoice(Number(btn.getAttribute("data-choice"))));
-    });
-  }
+  container.querySelectorAll("[data-choice]").forEach((btn) => {
+    btn.addEventListener("click", () => checkChoice(Number(btn.getAttribute("data-choice"))));
+  });
+}
+
+function sectionBadgeLabel(txt) {
+  return `${session.section.title} · ${txt}`;
 }
 
 function checkChoice(choiceIdx) {
@@ -926,9 +887,14 @@ function checkChoice(choiceIdx) {
   const box = document.getElementById("answerFeedback");
   if (choiceIdx === step.correct) {
     buttons[choiceIdx].classList.add("ok");
-    session.gainedXp += 15;
+    if (!step.isRetry) {
+      session.firstTryCorrect += 1;
+      session.gainedXp += 15;
+    } else {
+      session.gainedXp += 5;
+    }
     box.className = "feedback-box ok";
-    box.innerHTML = `<strong>Верно! +15 XP.</strong> ${escapeHtml(step.explain)}`;
+    box.innerHTML = `<strong>Верно!</strong> ${escapeHtml(step.explain)}`;
   } else {
     buttons[choiceIdx].classList.add("bad");
     buttons[step.correct].classList.add("ok");
@@ -941,11 +907,7 @@ function checkChoice(choiceIdx) {
 
 function nextStep() {
   const step = session.queue[0];
-  if (step.type === "quiz" && !session.answered) return;
-
-  if (step.type === "theory") {
-    session.gainedXp += 5;
-  }
+  if (!session.answered) return;
 
   const isBaseStep = !step.isRetry;
   session.queue.shift();
@@ -956,8 +918,11 @@ function nextStep() {
   if (session.queue.length > 0) {
     renderStepScreen();
   } else {
-    const firstTime = !data.doneIds.includes(session.lesson.id);
-    session.gainedXp += firstTime ? 20 : 5;
+    const percent = Math.round((session.firstTryCorrect / Math.max(1, session.totalBase)) * 100);
+    const passed = percent >= session.section.passScore;
+    session.percent = percent;
+    session.passed = passed;
+    session.gainedXp += passed ? 30 : 10;
     session.durationMs = Date.now() - session.startTime;
     renderFinishScreen();
   }
@@ -967,8 +932,8 @@ function renderFinishScreen() {
   screenMode = "finish";
   syncDock("path");
 
-  const perfect = session.mistakes === 0;
-  const winEmoji = perfect ? "🎉" : "🙌";
+  const passed = session.passed;
+  const winEmoji = passed ? (session.mistakes === 0 ? "🏆" : "🎉") : "📘";
   const speedStr = formatDuration(session.durationMs);
   const nextStreak = data.lastDate === new Date().toISOString().slice(0, 10)
     ? Math.max(1, data.streak)
@@ -986,8 +951,10 @@ function renderFinishScreen() {
         <div class="win-emoji">${winEmoji}</div>
       </div>
 
-      <h1 class="finish-title">${perfect ? "Идеальный урок!" : "Урок пройден!"}</h1>
-      <p class="finish-sub">${perfect ? "Ура, победа без ошибок!" : "Отличная работа по конспекту!"}</p>
+      <h1 class="finish-title">${passed ? `Раздел «${escapeHtml(session.section.title)}» сдан!` : "Нужно ещё повторить конспект"}</h1>
+      <p class="finish-sub">
+        Результат: <strong>${session.percent}%</strong> (${session.firstTryCorrect} из ${session.totalBase} с первого раза). Порог зачёта: ${session.section.passScore}%.
+      </p>
 
       <div class="stat-grid">
         <div class="stat-card xp">
@@ -999,7 +966,7 @@ function renderFinishScreen() {
           <div class="stat-val">🔥 x${nextStreak}</div>
         </div>
         <div class="stat-card speed">
-          <div class="stat-top">Шустро</div>
+          <div class="stat-top">Время</div>
           <div class="stat-val">⏱ ${speedStr}</div>
         </div>
       </div>
@@ -1012,7 +979,7 @@ function renderFinishScreen() {
   `;
 
   document.getElementById("copyWinBtn").addEventListener("click", () => {
-    const txt = `${activeCourse?.title || "Техмех"} (${session.lesson.shortLabel}): +${session.gainedXp} XP за ${speedStr}!`;
+    const txt = `Тест «${session.section.title}»: ${session.percent}% (+${session.gainedXp} XP за ${speedStr})`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(txt).catch(() => {});
     }
@@ -1021,8 +988,13 @@ function renderFinishScreen() {
   document.getElementById("claimRewardBtn").addEventListener("click", () => {
     data.xp += session.gainedXp;
     updateStreak();
-    if (!data.doneIds.includes(session.lesson.id)) {
-      data.doneIds.push(session.lesson.id);
+    const prev = data.sectionResults[session.section.id];
+    data.sectionResults[session.section.id] = {
+      passed: Boolean(prev?.passed || session.passed),
+      percent: Math.max(prev?.percent || 0, session.percent)
+    };
+    if (session.passed && !data.doneIds.includes(session.section.id)) {
+      data.doneIds.push(session.section.id);
     }
     saveData();
     renderPathScreen();
@@ -1057,14 +1029,7 @@ async function initApp() {
     await selectCourse(data.courseId);
     renderPathScreen();
   } catch {
-    document.getElementById("appContainer").innerHTML = `
-      <div class="score-box" style="margin-top:24px;">
-        <div style="font-weight:900;margin-bottom:8px;">Не удалось загрузить данные курса</div>
-        <div style="font-size:13px;color:var(--muted);line-height:1.5;">
-          Проверьте файлы <code>courses/index.json</code>, <code>courses/techmech/lessons.json</code> и <code>courses/techmech/tasks.json</code>.
-        </div>
-      </div>
-    `;
+    renderPathScreen();
   }
 }
 
