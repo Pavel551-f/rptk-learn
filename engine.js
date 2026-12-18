@@ -276,7 +276,7 @@ const SECTION_TESTS = [
   }
 ];
 
-const STORAGE_KEY = "rptk_techmech_v10";
+const STORAGE_KEY = "rptk_techmech_v11";
 
 let catalog = [];
 let activeCourse = null;
@@ -308,6 +308,33 @@ let popoverVisible = false;
 let openNoteIdx = 0;
 let openTaskIdx = 0;
 let session = null;
+
+function shuffleArray(items) {
+  const arr = items.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildShuffledQuestion(q, qIndex, isRetry = false) {
+  const rawOptions = q.options || [];
+  const indexed = rawOptions.map((text, origIdx) => ({
+    text,
+    isCorrect: origIdx === q.correct
+  }));
+  const shuffled = shuffleArray(indexed);
+  const newCorrect = shuffled.findIndex((item) => item.isCorrect);
+
+  return {
+    ...q,
+    qIndex,
+    options: shuffled.map((item) => item.text),
+    correct: newCorrect === -1 ? 0 : newCorrect,
+    isRetry
+  };
+}
 
 function applyTheme() {
   document.body.classList.toggle("theme-dark", data.theme === "dark");
@@ -812,10 +839,14 @@ function beginSectionTest(sectionId) {
   screenMode = "runner";
   syncDock("path");
 
+  const shuffledQuestions = shuffleArray(
+    section.questions.map((q, idx) => ({ q, idx }))
+  ).map(({ q, idx }) => buildShuffledQuestion(q, idx, false));
+
   session = {
     section,
-    queue: section.questions.map((q, idx) => ({ ...q, qIndex: idx, isRetry: false })),
-    totalBase: section.questions.length,
+    queue: shuffledQuestions,
+    totalBase: shuffledQuestions.length,
     doneBase: 0,
     firstTryCorrect: 0,
     mistakes: 0,
@@ -899,7 +930,8 @@ function checkChoice(choiceIdx) {
     buttons[choiceIdx].classList.add("bad");
     buttons[step.correct].classList.add("ok");
     session.mistakes += 1;
-    session.queue.push({ ...step, isRetry: true });
+    const original = session.section.questions[step.qIndex] || step;
+    session.queue.push(buildShuffledQuestion(original, step.qIndex, true));
     box.className = "feedback-box bad";
     box.innerHTML = `<strong>Неверно.</strong> ${escapeHtml(step.explain)}`;
   }
