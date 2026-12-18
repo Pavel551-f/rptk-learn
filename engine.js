@@ -13,6 +13,26 @@ const DIAGRAMS = {
       <circle cx="25" cy="68" r="4" fill="#3c3c3c" />
     </svg>
   `,
+  axioms: `
+    <svg width="275" height="92" viewBox="0 0 275 92" xmlns="http://www.w3.org/2000/svg">
+      <line x1="20" y1="44" x2="115" y2="44" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4,3" />
+      <line x1="65" y1="44" x2="22" y2="44" stroke="#1cb0f6" stroke-width="3" />
+      <polygon points="22,44 31,39 31,49" fill="#1cb0f6" />
+      <text x="30" y="34" font-size="12" font-weight="bold" fill="#0c5d85">F₁</text>
+      <line x1="70" y1="44" x2="113" y2="44" stroke="#7e22ce" stroke-width="3" />
+      <polygon points="113,44 104,39 104,49" fill="#7e22ce" />
+      <text x="90" y="34" font-size="12" font-weight="bold" fill="#7e22ce">F₂</text>
+      <circle cx="67" cy="44" r="3.5" fill="#3c3c3c" />
+      <text x="30" y="72" font-size="11" font-weight="bold" fill="#555">F₁ = −F₂ (1-я аксиома)</text>
+      <line x1="150" y1="44" x2="255" y2="44" stroke="#58cc02" stroke-width="2.5" />
+      <circle cx="202" cy="44" r="5" fill="#fff" stroke="#3c3c3c" stroke-width="2" />
+      <polygon points="255,44 246,39 246,49" fill="#58cc02" />
+      <text x="220" y="34" font-size="12" font-weight="bold" fill="#46a302">F</text>
+      <polygon points="150,44 159,39 159,49" fill="#ff4b4b" />
+      <text x="165" y="34" font-size="12" font-weight="bold" fill="#c92a2a">−F</text>
+      <text x="155" y="72" font-size="11" font-weight="bold" fill="#555">Действие = противодействию</text>
+    </svg>
+  `,
   supports: `
     <svg width="270" height="96" viewBox="0 0 270 96" xmlns="http://www.w3.org/2000/svg">
       <line x1="20" y1="16" x2="80" y2="16" stroke="#3c3c3c" stroke-width="3" />
@@ -34,6 +54,31 @@ const DIAGRAMS = {
       <line x1="220" y1="50" x2="220" y2="20" stroke="#a855f7" stroke-width="2.5" />
       <polygon points="220,20 215,28 225,28" fill="#a855f7" />
       <text x="227" y="24" font-size="12" font-weight="bold" fill="#7e22ce">Y</text>
+    </svg>
+  `,
+  fixed_beam: `
+    <svg width="275" height="106" viewBox="0 0 275 106" xmlns="http://www.w3.org/2000/svg">
+      <line x1="225" y1="18" x2="225" y2="88" stroke="#3c3c3c" stroke-width="4" />
+      <line x1="225" y1="24" x2="237" y2="16" stroke="#6b7280" stroke-width="1.5" />
+      <line x1="225" y1="36" x2="237" y2="28" stroke="#6b7280" stroke-width="1.5" />
+      <line x1="225" y1="48" x2="237" y2="40" stroke="#6b7280" stroke-width="1.5" />
+      <line x1="225" y1="60" x2="237" y2="52" stroke="#6b7280" stroke-width="1.5" />
+      <line x1="225" y1="72" x2="237" y2="64" stroke="#6b7280" stroke-width="1.5" />
+      <line x1="45" y1="54" x2="225" y2="54" stroke="#3c3c3c" stroke-width="4" />
+      <line x1="65" y1="18" x2="90" y2="52" stroke="#1cb0f6" stroke-width="2.5" />
+      <polygon points="90,52 82,49 87,43" fill="#1cb0f6" />
+      <text x="50" y="24" font-size="12" font-weight="bold" fill="#0c5d85">F₁</text>
+      <line x1="150" y1="20" x2="150" y2="51" stroke="#ff9600" stroke-width="2.5" />
+      <polygon points="150,51 146,43 154,43" fill="#ff9600" />
+      <text x="155" y="28" font-size="12" font-weight="bold" fill="#d97706">F₂</text>
+      <line x1="225" y1="54" x2="225" y2="22" stroke="#58cc02" stroke-width="2.5" />
+      <polygon points="225,22 221,30 229,30" fill="#58cc02" />
+      <text x="197" y="28" font-size="11" font-weight="bold" fill="#46a302">Rₐy</text>
+      <line x1="225" y1="54" x2="190" y2="54" stroke="#7e22ce" stroke-width="2.5" />
+      <polygon points="190,54 198,50 198,58" fill="#7e22ce" />
+      <text x="186" y="72" font-size="11" font-weight="bold" fill="#7e22ce">Rₐx</text>
+      <path d="M 210 72 A 14 14 0 1 1 200 44" fill="none" stroke="#ff4b4b" stroke-width="2" />
+      <text x="182" y="92" font-size="11" font-weight="bold" fill="#c92a2a">Mₐ (заделка)</text>
     </svg>
   `,
   projections: `
@@ -115,15 +160,112 @@ const DIAGRAMS = {
       <circle cx="115" cy="63" r="4" fill="#ff4b4b" />
       <text x="121" y="75" font-size="12" font-weight="bold" fill="#c92a2a">C</text>
     </svg>
+  `,
+  centroid_parts: `
+    <svg width="275" height="104" viewBox="0 0 275 104" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="28,74 108,74 28,22" fill="rgba(28,176,246,0.18)" stroke="#1cb0f6" stroke-width="2" />
+      <circle cx="54" cy="57" r="3.5" fill="#0c5d85" />
+      <text x="60" y="56" font-size="11" font-weight="bold" fill="#0c5d85">C (h/3)</text>
+      <text x="24" y="92" font-size="11" font-weight="bold" fill="#555">Треугольник: h/3</text>
+      <path d="M 155 74 A 42 42 0 0 1 239 74 Z" fill="rgba(168,85,247,0.18)" stroke="#7e22ce" stroke-width="2" />
+      <circle cx="197" cy="56" r="3.5" fill="#7e22ce" />
+      <text x="165" y="47" font-size="11" font-weight="bold" fill="#7e22ce">yc = 4R/(3π)</text>
+      <text x="155" y="92" font-size="11" font-weight="bold" fill="#555">Полукруг: S = πR²/2</text>
+    </svg>
   `
 };
+
+const EXTRA_NOTES = [
+  {
+    id: "extra_axioms",
+    shortLabel: "Конспект+",
+    title: "Аксиомы статики и виды тел/сил",
+    steps: [
+      {
+        type: "theory",
+        title: "5 аксиом статики",
+        text: "1) Закон равновесия двух сил: тело в равновесии, если силы равны по модулю и направлены вдоль одной прямой в разные стороны. 2) Добавление или отбрасывание уравновешенной системы сил не меняет действия. 3) Правило параллелограмма (геометрическая сумма). 4) Действие и противодействие (F = −F). 5) Принцип отвердевания.",
+        diagram: "axioms",
+        formula: "R = F₁ + F₂ (геометрически);  F = −F"
+      },
+      {
+        type: "theory",
+        title: "Свободное/несвободное тело и силы",
+        text: "Свободное тело может занимать любое положение в пространстве. Несвободное ограничено связями (опорами). Активные силы известны заранее (вес, внешняя нагрузка), пассивные — это реакции связей.",
+        diagram: "supports"
+      }
+    ]
+  },
+  {
+    id: "extra_fixed_and_centroid",
+    shortLabel: "Конспект+",
+    title: "Жёсткая заделка и формулы центров тяжести",
+    steps: [
+      {
+        type: "theory",
+        title: "Реакции жёсткой заделки (консольная балка)",
+        text: "Жёсткая заделка запрещает смещение по X и Y, а также поворот. Поэтому в ней возникают две составляющие реакции (Rₐx, Rₐy) и реактивный момент Mₐ.",
+        diagram: "fixed_beam",
+        formula: "∑Fx = 0;  ∑Fy = 0;  ∑Mₐ = 0;  Rₐ = √(Rₐx² + Rₐy²)"
+      },
+      {
+        type: "theory",
+        title: "Центры тяжести простых фигур и вырезов",
+        text: "4 способа поиска ЦТ: аналитический (интегрирование), симметрии, подвешивания, разбиения. Для полукруга yc = 4R/(3π), площадь S = πR²/2. Для треугольника центр находится на высоте h/3 от основания. Вырезы/отверстия вводят со знаком минус.",
+        diagram: "centroid_parts",
+        formula: "xc = ∑(xi·Si) / ∑Si;   yc = ∑(yi·Si) / ∑Si"
+      }
+    ]
+  }
+];
+
+const EXTRA_TASKS = [
+  {
+    title: "Консольная балка (жёсткая заделка)",
+    shortDesc: "F₁ = 18 кН (60°), F₂ = 12 кН, поиск Rₐx, Rₐy и Rₐ",
+    diagram: "fixed_beam",
+    condition: "К балке с жёсткой заделкой в точке A приложены сила F₁ = 18 кН под углом 60° к горизонту, сила F₂ = 12 кН вертикально вниз и пара сил с моментом m.",
+    steps: [
+      "Записываем ∑Fx = 0: Rₐx + F₁·cos 60° = 0 ⇒ Rₐx = −18·0,5 = −9 кН.",
+      "Записываем ∑Fy = 0: Rₐy − F₂ − F₁·cos 30° = 0 ⇒ Rₐy = 12 + 18·0,866 ≈ 27,6 кН.",
+      "Находим полную реакцию: Rₐ = √(Rₐx² + Rₐy²) = √(81 + 761,76) ≈ 29 кН."
+    ],
+    answer: "Rₐx = −9 кН; Rₐy ≈ 27,6 кН; Rₐ ≈ 29 кН",
+    searchQuery: "балка с жесткой заделкой реакции Rax Ray"
+  },
+  {
+    title: "Балка на двух опорах (P₁ = 100, P₂ = 400)",
+    shortDesc: "Пролёт AB = 2 м, поиск реакций опор Rₐ и Rᵦ",
+    condition: "К балке AB длиной 2 м в точках C и D приложены вертикальные силы P₁ = 100 кН (0,5 м от A) и P₂ = 400 кН (1,5 м от A). Найти опорные реакции.",
+    steps: [
+      "∑Mₐ = 0: Rᵦ·2 − P₁·0,5 − P₂·1,5 = 0 ⇒ Rᵦ = (100·0,5 + 400·1,5) / 2 = 325 кН.",
+      "∑Mᵦ = 0: Rₐ·2 − P₂·0,5 − P₁·1,5 = 0 ⇒ Rₐ = (400·0,5 + 100·1,5) / 2 = 175 кН.",
+      "Проверка: Rₐ + Rᵦ = 175 + 325 = 500 кН = P₁ + P₂."
+    ],
+    answer: "Rₐ = 175 кН; Rᵦ = 325 кН",
+    searchQuery: "балка на двух опорах реакции Ra Rb две силы"
+  },
+  {
+    title: "Центр тяжести с полукругом и треугольником",
+    shortDesc: "Разбиение на прямоугольник, полукруг и треугольник",
+    diagram: "centroid_parts",
+    condition: "Составная фигура состоит из прямоугольника (S₁ = 2400 см², x₁ = 30, y₁ = 20), полукруга (R = 20 см, S₂ = πR²/2 = 628 см², x₂ = 40, y₂ = 31,5) и треугольника (S₃ = 800 см², x₃ = 73,3, y₃ = 13,3).",
+    steps: [
+      "Находим координаты каждого простого элемента (для полукруга y = 4R/(3π), для треугольника h/3).",
+      "Вычисляем xc = (30·2400 + 40·628 + 73,3·800) / (2400 + 628 + 800) ≈ 41,0 см.",
+      "Вычисляем yc = (20·2400 + 31,5·628 + 13,3·800) / (2400 + 628 + 800) ≈ 20,5 см."
+    ],
+    answer: "C(41,0; 20,5) см (при наличии выреза его площадь берут со знаком минус)",
+    searchQuery: "центр тяжести составной фигуры полукруг треугольник вырез"
+  }
+];
 
 const SECTION_TESTS = [
   {
     id: "statics",
     sectionBadge: "Раздел 1",
     title: "Статика",
-    subtitle: "Итоговый тест по конспектам раздела",
+    subtitle: "Итоговый тест по всем конспектам раздела",
     enabled: true,
     passScore: 80,
     questions: [
@@ -142,11 +284,50 @@ const SECTION_TESTS = [
       },
       {
         type: "quiz",
+        diagram: "axioms",
+        question: "Какая аксиома статики утверждает, что две силы на свободном теле уравновешиваются, если они равны по модулю и направлены вдоль одной прямой в разные стороны?",
+        options: [
+          "Первая аксиома (закон равновесия двух сил)",
+          "Третья аксиома (параллелограмм сил)",
+          "Четвёртая аксиома (действие и противодействие)",
+          "Пятая аксиома (принцип отвердевания)"
+        ],
+        correct: 0,
+        explain: "Первая аксиома задаёт условие равновесия двух сил: F₁ = −F₂ на одной линии действия."
+      },
+      {
+        type: "quiz",
+        diagram: "axioms",
+        question: "Что утверждает вторая аксиома статики?",
+        options: [
+          "Любую силу можно перенести в любую точку тела с поворотом на 90°",
+          "Действие системы сил не изменится, если прибавить или отбросить уравновешенную систему сил",
+          "Сумма моментов всегда равна нулю",
+          "Реакция связи всегда больше активной силы"
+        ],
+        correct: 1,
+        explain: "Добавление или удаление уравновешенной системы сил не меняет механического состояния абсолютно твёрдого тела."
+      },
+      {
+        type: "quiz",
         diagram: "supports",
+        question: "Чем отличаются активные силы от пассивных (реакций связей)?",
+        options: [
+          "Активные известны заранее (не зависят от других сил), а пассивные возникают как реакция на них",
+          "Пассивные всегда направлены вверх, а активные — вниз",
+          "Активные силы измеряются в метрах, пассивные — в ньютонах",
+          "Ничем, это синонимы"
+        ],
+        correct: 0,
+        explain: "Активные силы (нагрузка, вес) заданы изначально, а пассивные (реакции опор/связей) зависят от активных."
+      },
+      {
+        type: "quiz",
+        diagram: "fixed_beam",
         question: "Какие реакции возникают в жёсткой заделке на плоскости?",
         options: [
           "Только одна нормальная реакция N",
-          "Две составляющие силы (X, Y) и реактивный момент M",
+          "Две составляющие силы (Rₐx, Rₐy) и реактивный момент Mₐ",
           "Только натяжение нити T",
           "Горизонтальная реакция X и вертикальная Y без момента"
         ],
@@ -165,6 +346,19 @@ const SECTION_TESTS = [
         ],
         correct: 2,
         explain: "Прилежащий к углу α катет равен гипотенузе на косинус: Fx = F · cos α."
+      },
+      {
+        type: "quiz",
+        diagram: "projections",
+        question: "Чему равна проекция силы на ось, если вектор силы перпендикулярен этой оси?",
+        options: [
+          "Равна модулю силы F",
+          "Равна нулю (0)",
+          "Равна −F",
+          "Равна F/2"
+        ],
+        correct: 1,
+        explain: "cos 90° = 0, поэтому перпендикулярная оси сила проецируется в точку (проекция равна 0)."
       },
       {
         type: "quiz",
@@ -217,6 +411,19 @@ const SECTION_TESTS = [
         ],
         correct: 1,
         explain: "Координата центра тяжести — это отношение суммы статических моментов частей к сумме их площадей."
+      },
+      {
+        type: "quiz",
+        diagram: "centroid_parts",
+        question: "На какой высоте от основания находится центр тяжести треугольника (высота h) и полукруга (радиус R)?",
+        options: [
+          "Треугольник: h/2; полукруг: R/2",
+          "Треугольник: h/3; полукруг: 4R / (3π)",
+          "Треугольник: 2h/3; полукруг: 2R / π",
+          "Обе фигуры в геометрическом центре пополам"
+        ],
+        correct: 1,
+        explain: "Стандартные табличные формулы из конспекта: треугольник — h/3 от основания, полукруг — yc = 4R/(3π)."
       },
       {
         type: "quiz",
@@ -276,7 +483,7 @@ const SECTION_TESTS = [
   }
 ];
 
-const STORAGE_KEY = "rptk_techmech_v11";
+const STORAGE_KEY = "rptk_techmech_v12";
 
 let catalog = [];
 let activeCourse = null;
@@ -542,6 +749,8 @@ function renderTasksScreen() {
   screenMode = "tasks";
   syncDock("tasks");
 
+  const allTasks = [...tasks, ...EXTRA_TASKS];
+
   const container = document.getElementById("appContainer");
   container.innerHTML = `
     ${renderStatusBar()}
@@ -552,11 +761,11 @@ function renderTasksScreen() {
         <div class="unit-kicker">Практика и примеры из тетради</div>
         <div class="unit-title">Задачи и решения</div>
       </div>
-      <div class="unit-badge">📚 ${tasks.length} задач</div>
+      <div class="unit-badge">📚 ${allTasks.length} задач</div>
     </div>
 
     <div class="cards-stack">
-      ${tasks.map((task, idx) => {
+      ${allTasks.map((task, idx) => {
         const isOpen = openTaskIdx === idx;
         const searchUrl = "https://www.google.com/search?q=" + encodeURIComponent(task.searchQuery || task.title);
         return `
@@ -608,6 +817,8 @@ function renderNotesScreen() {
   screenMode = "notes";
   syncDock("notes");
 
+  const allNotes = [...lessons, ...EXTRA_NOTES];
+
   const container = document.getElementById("appContainer");
   container.innerHTML = `
     ${renderStatusBar()}
@@ -618,11 +829,11 @@ function renderNotesScreen() {
         <div class="unit-kicker">Конспекты · ${escapeHtml(activeCourse?.title || "Техмех")}</div>
         <div class="unit-title">Теория и схемы</div>
       </div>
-      <div class="unit-badge">📖 ${lessons.length} тем</div>
+      <div class="unit-badge">📖 ${allNotes.length} тем</div>
     </div>
 
     <div class="cards-stack">
-      ${lessons.map((lesson, idx) => {
+      ${allNotes.map((lesson, idx) => {
         const theoryBlocks = (lesson.steps || []).filter((s) => s.type === "theory");
         const isOpen = openNoteIdx === idx;
         return `
@@ -1052,8 +1263,31 @@ async function selectCourse(courseId) {
   tasks = Array.isArray(tasksJson) ? tasksJson : (tasksJson.tasks || []);
 }
 
+function initAppleDockFeel() {
+  const dock = document.getElementById("bottomDock");
+  if (!dock) return;
+
+  const updatePointer = (e) => {
+    const btn = e.target.closest(".dock-btn");
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const clientX = e.touches?.[0]?.clientX ?? e.clientX;
+    const clientY = e.touches?.[0]?.clientY ?? e.clientY;
+    if (typeof clientX !== "number" || typeof clientY !== "number") return;
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
+    btn.style.setProperty("--dock-x", `${Math.max(0, Math.min(100, x))}%`);
+    btn.style.setProperty("--dock-y", `${Math.max(0, Math.min(100, y))}%`);
+  };
+
+  dock.addEventListener("pointerdown", updatePointer, { passive: true });
+  dock.addEventListener("pointermove", updatePointer, { passive: true });
+  dock.addEventListener("touchstart", updatePointer, { passive: true });
+}
+
 async function initApp() {
   applyTheme();
+  initAppleDockFeel();
   try {
     const res = await fetch("courses/index.json");
     const indexJson = await res.json();
@@ -1084,27 +1318,5 @@ document.getElementById("dockSettings").addEventListener("click", () => {
   popoverVisible = false;
   renderSettingsScreen();
 });
-function initAppleDockFeel() {
-  const dock = document.getElementById("bottomDock");
-  if (!dock) return;
 
-  const updatePointer = (e) => {
-    const btn = e.target.closest(".dock-btn");
-    if (!btn) return;
-    const rect = btn.getBoundingClientRect();
-    const clientX = e.touches?.[0]?.clientX ?? e.clientX;
-    const clientY = e.touches?.[0]?.clientY ?? e.clientY;
-    if (typeof clientX !== "number" || typeof clientY !== "number") return;
-    const x = ((clientX - rect.left) / rect.width) * 100;
-    const y = ((clientY - rect.top) / rect.height) * 100;
-    btn.style.setProperty("--dock-x", `${Math.max(0, Math.min(100, x))}%`);
-    btn.style.setProperty("--dock-y", `${Math.max(0, Math.min(100, y))}%`);
-  };
-
-  dock.addEventListener("pointerdown", updatePointer, { passive: true });
-  dock.addEventListener("pointermove", updatePointer, { passive: true });
-  dock.addEventListener("touchstart", updatePointer, { passive: true });
-}
-
-initAppleDockFeel();
 initApp();
