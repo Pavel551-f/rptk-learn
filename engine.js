@@ -329,132 +329,7 @@ const DIAGRAMS = {
   `
 };
 
-const I18N = {
-  ru: {
-    dockPath: "Путь",
-    dockTasks: "Задачи",
-    dockNotes: "Конспекты",
-    dockSettings: "Настройки",
-    courseBadge: "Курс",
-    moreScore: (title) => `ПОДРОБНЕЕ ОБ ОЦЕНКЕ (${title.toUpperCase()})`,
-    scoreInfo: (step, done, total) =>
-      `Оценка начинается с <strong>0,0</strong>. За каждый пройденный урок начисляется <strong>+${formatRuNum(step)}</strong> балла. Пройдено: <strong>${done} из ${total}</strong>.`,
-    sectionStatics: "Раздел 1 · Статика",
-    defaultCourseTitle: "Техническая механика",
-    lessonsCount: (done, total) => `${done}/${total} уроков`,
-    doneStatus: "Пройден",
-    todoStatus: "Не пройден",
-    tasksKicker: "Практика и примеры из тетради",
-    tasksTitle: "Задачи и решения",
-    tasksCount: (n) => `📚 ${n} задач`,
-    conditionLabel: "Условие / пример:",
-    stepsLabel: "Решение по шагам:",
-    answerPrefix: "Ответ / итог:",
-    videoSearch: "▶ Найти разбор похожей задачи",
-    notesKicker: "Конспекты",
-    notesTitle: "Теория и схемы",
-    topicsCount: (n) => `📖 ${n} тем`,
-    theoryBlocks: (n) => `${n} блока теории`,
-    settingsKicker: "ПАРАМЕТРЫ",
-    settingsTitle: "Профиль и настройки",
-    profileTitle: "Профиль",
-    nameLabel: "Имя / подпись",
-    themeLabel: "Фон / Тема оформления",
-    lightTheme: "Белый",
-    darkTheme: "Тёмный",
-    langLabel: "Язык интерфейса",
-    translateTitle: "Перевести на английский",
-    translateSub: "Translate to English (EN)",
-    statsTitle: "Ваша статистика",
-    daysUnit: "дн.",
-    saveBtn: "✓ SAVE",
-    resetBtn: "Reset progress",
-    savedToast: "Сохранено",
-    pickerCoach: "Что вы хотите изучать?",
-    pickerAvailable: "Доступно сейчас",
-    pickerUpcoming: "Следующие предметы",
-    pickerContinue: "ПРОДОЛЖИТЬ",
-    badgeTheory: "Теория",
-    badgeQuiz: "Тест",
-    badgeRetry: "Повтор ошибки",
-    nextBtn: "Далее",
-    continueBtn: "Продолжить",
-    correctPrefix: "Верно! +15 XP.",
-    wrongPrefix: "Неверно.",
-    winPerfectTitle: "Идеальный урок!",
-    winGoodTitle: "Урок пройден!",
-    winPerfectSub: "Ура, победа без ошибок!",
-    winGoodSub: "Отличная работа по конспекту!",
-    statXp: "Очки опыта",
-    statStreak: "Серия",
-    statSpeed: "Шустро",
-    claimBtn: "ЗАБРАТЬ ОПЫТ",
-    defaultName: "Студент РПТК"
-  },
-  en: {
-    dockPath: "Path",
-    dockTasks: "Tasks",
-    dockNotes: "Notes",
-    dockSettings: "Settings",
-    courseBadge: "Course",
-    moreScore: (title) => `MORE ABOUT GRADE (${title.toUpperCase()})`,
-    scoreInfo: (step, done, total) =>
-      `Grade starts at <strong>0.0</strong>. Each completed lesson gives <strong>+${step}</strong> pts. Completed: <strong>${done} of ${total}</strong>.`,
-    sectionStatics: "Section 1 · Statics",
-    defaultCourseTitle: "Technical Mechanics",
-    lessonsCount: (done, total) => `${done}/${total} lessons`,
-    doneStatus: "Completed",
-    todoStatus: "Not started",
-    tasksKicker: "Practice & notebook examples",
-    tasksTitle: "Tasks & Solutions",
-    tasksCount: (n) => `📚 ${n} tasks`,
-    conditionLabel: "Problem / example:",
-    stepsLabel: "Step-by-step solution:",
-    answerPrefix: "Answer / result:",
-    videoSearch: "▶ Find similar task video",
-    notesKicker: "Notes",
-    notesTitle: "Theory & Diagrams",
-    topicsCount: (n) => `📖 ${n} topics`,
-    theoryBlocks: (n) => `${n} theory blocks`,
-    settingsKicker: "PARAMETERS",
-    settingsTitle: "Profile & Settings",
-    profileTitle: "Profile",
-    nameLabel: "Name / Signature",
-    themeLabel: "Background / Theme",
-    lightTheme: "Light",
-    darkTheme: "Dark",
-    langLabel: "Interface Language",
-    translateTitle: "Translate to English",
-    translateSub: "Перевести на английский (RU)",
-    statsTitle: "Your Statistics",
-    daysUnit: "d.",
-    saveBtn: "✓ SAVE",
-    resetBtn: "Reset progress",
-    savedToast: "Saved",
-    pickerCoach: "What do you want to study?",
-    pickerAvailable: "Available now",
-    pickerUpcoming: "Upcoming subjects",
-    pickerContinue: "CONTINUE",
-    badgeTheory: "Theory",
-    badgeQuiz: "Quiz",
-    badgeRetry: "Retry mistake",
-    nextBtn: "Next",
-    continueBtn: "Continue",
-    correctPrefix: "Correct! +15 XP.",
-    wrongPrefix: "Incorrect.",
-    winPerfectTitle: "Perfect lesson!",
-    winGoodTitle: "Lesson complete!",
-    winPerfectSub: "Victory with zero mistakes!",
-    winGoodSub: "Great work on the notes!",
-    statXp: "XP points",
-    statStreak: "Streak",
-    statSpeed: "Speed",
-    claimBtn: "CLAIM XP",
-    defaultName: "RPTK Student"
-  }
-};
-
-const STORAGE_KEY = "rptk_techmech_v8";
+const STORAGE_KEY = "rptk_techmech_v9";
 
 let catalog = [];
 let activeCourse = null;
@@ -469,8 +344,6 @@ function loadData() {
     doneIds: [],
     infoOpen: false,
     profileName: "Студент РПТК",
-    lang: "ru",
-    autoTranslateEn: false,
     theme: "light",
     courseId: "techmech"
   };
@@ -488,34 +361,8 @@ let openNoteIdx = 0;
 let openTaskIdx = 0;
 let session = null;
 
-function isEn() {
-  return data.lang === "en" || Boolean(data.autoTranslateEn);
-}
-
-function t() {
-  return isEn() ? I18N.en : I18N.ru;
-}
-
 function applyTheme() {
   document.body.classList.toggle("theme-dark", data.theme === "dark");
-}
-
-function applyDockTranslations() {
-  const tr = t();
-  const map = [
-    ["dockPath", tr.dockPath],
-    ["dockTasks", tr.dockTasks],
-    ["dockNotes", tr.dockNotes],
-    ["dockSettings", tr.dockSettings]
-  ];
-  for (const [id, label] of map) {
-    const el = document.getElementById(id);
-    if (!el) continue;
-    const labelEl = el.querySelector(".dock-label, span:last-child");
-    if (labelEl && labelEl !== el) {
-      labelEl.textContent = label;
-    }
-  }
 }
 
 function saveData() {
@@ -560,7 +407,6 @@ function escapeHtml(str) {
 }
 
 function syncDock(activeId) {
-  applyDockTranslations();
   const dock = document.getElementById("bottomDock");
   dock.style.display = (screenMode === "runner" || screenMode === "finish" || screenMode === "picker") ? "none" : "flex";
   document.getElementById("dockPath").classList.toggle("active", activeId === "path");
@@ -573,7 +419,7 @@ function renderStatusBar() {
   const icon = activeCourse?.icon || "📐";
   return `
     <div class="status-bar">
-      <button class="course-pill" id="openPopoverBtn" title="Course & Grade">
+      <button class="course-pill" id="openPopoverBtn" title="Выбор курса и оценка">
         <span>${icon}</span>
         <span>${formatRuNum(getCourseScore())}</span>
       </button>
@@ -587,13 +433,12 @@ function renderStatusBar() {
 
 function renderCoursePopover() {
   if (!popoverVisible) return "";
-  const tr = t();
   const curr = getCourseScore();
   const step = activeCourse?.pointsPerLesson ?? 0.2;
   const next = Number(Math.min(5.0, curr + step).toFixed(1));
   const pct = Math.min(100, Math.round((data.doneIds.length / Math.max(1, lessons.length)) * 100));
   const icon = activeCourse?.icon || "📐";
-  const title = activeCourse?.title || (isEn() ? "TechMech" : "Техмех");
+  const title = activeCourse?.title || "Техмех";
 
   return `
     <div class="course-popover" id="coursePopover">
@@ -604,7 +449,7 @@ function renderCoursePopover() {
         </div>
         <div class="tile-col" id="popOpenPicker">
           <div class="tile-box plus">+</div>
-          <div class="tile-name sub">${escapeHtml(tr.courseBadge)}</div>
+          <div class="tile-name sub">Курс</div>
         </div>
       </div>
 
@@ -617,9 +462,11 @@ function renderCoursePopover() {
           <div class="score-fill" style="width:${pct}%"></div>
           <div class="score-star" style="left:${Math.max(8, Math.min(92, pct))}%">⭐</div>
         </div>
-        <button class="link-btn" id="toggleScoreInfoBtn">${escapeHtml(tr.moreScore(title))}</button>
+        <button class="link-btn" id="toggleScoreInfoBtn">ПОДРОБНЕЕ ОБ ОЦЕНКЕ (${escapeHtml(title.toUpperCase())})</button>
         ${data.infoOpen ? `
-          <div class="score-details">${tr.scoreInfo(step, data.doneIds.length, lessons.length)}</div>
+          <div class="score-details">
+            Оценка начинается с <strong>0,0</strong>. За каждый пройденный урок начисляется <strong>+${formatRuNum(step)}</strong> балла. Пройдено: <strong>${data.doneIds.length} из ${lessons.length}</strong>.
+          </div>
         ` : ""}
       </div>
     </div>
@@ -652,7 +499,6 @@ function bindPopoverEvents(rerenderFn) {
 function renderPathScreen() {
   screenMode = "path";
   syncDock("path");
-  const tr = t();
 
   const container = document.getElementById("appContainer");
   container.innerHTML = `
@@ -661,10 +507,10 @@ function renderPathScreen() {
 
     <div class="unit-banner">
       <div>
-        <div class="unit-kicker">${escapeHtml(isEn() ? tr.sectionStatics : (activeCourse?.subtitle || tr.sectionStatics))}</div>
-        <div class="unit-title">${escapeHtml(isEn() ? tr.defaultCourseTitle : (activeCourse?.fullTitle || tr.defaultCourseTitle))}</div>
+        <div class="unit-kicker">${escapeHtml(activeCourse?.subtitle || "Раздел 1 · Статика")}</div>
+        <div class="unit-title">${escapeHtml(activeCourse?.fullTitle || "Техническая механика")}</div>
       </div>
-      <div class="unit-badge">${escapeHtml(tr.lessonsCount(data.doneIds.length, lessons.length))}</div>
+      <div class="unit-badge">${data.doneIds.length}/${lessons.length} уроков</div>
     </div>
 
     <div class="path-list">
@@ -680,7 +526,7 @@ function renderPathScreen() {
               <button class="circle-btn ${btnClass}" aria-label="${escapeHtml(lesson.shortLabel)}">${symbol}</button>
               <div class="node-label-simple">
                 <div class="node-lesson-name">${escapeHtml(lesson.shortLabel)}</div>
-                <div class="node-lesson-status ${isDone ? "done" : ""}">${isDone ? tr.doneStatus : tr.todoStatus}</div>
+                <div class="node-lesson-status ${isDone ? "done" : ""}">${isDone ? "Пройден" : "Не пройден"}</div>
               </div>
             </div>
           </div>
@@ -702,7 +548,6 @@ function renderPathScreen() {
 function renderTasksScreen() {
   screenMode = "tasks";
   syncDock("tasks");
-  const tr = t();
 
   const container = document.getElementById("appContainer");
   container.innerHTML = `
@@ -711,10 +556,10 @@ function renderTasksScreen() {
 
     <div class="unit-banner">
       <div>
-        <div class="unit-kicker">${escapeHtml(tr.tasksKicker)}</div>
-        <div class="unit-title">${escapeHtml(tr.tasksTitle)}</div>
+        <div class="unit-kicker">Практика и примеры из тетради</div>
+        <div class="unit-title">Задачи и решения</div>
       </div>
-      <div class="unit-badge">${escapeHtml(tr.tasksCount(tasks.length))}</div>
+      <div class="unit-badge">📚 ${tasks.length} задач</div>
     </div>
 
     <div class="cards-stack">
@@ -735,16 +580,16 @@ function renderTasksScreen() {
                 ${task.diagram && DIAGRAMS[task.diagram] ? `
                   <div class="diagram-wrap">${DIAGRAMS[task.diagram]}</div>
                 ` : ""}
-                <p style="margin:12px 0 8px;"><strong>${escapeHtml(tr.conditionLabel)}</strong> ${escapeHtml(task.condition)}</p>
-                <div><strong>${escapeHtml(tr.stepsLabel)}</strong></div>
+                <p style="margin:12px 0 8px;"><strong>Условие / пример:</strong> ${escapeHtml(task.condition)}</p>
+                <div><strong>Решение по шагам:</strong></div>
                 <ol class="solution-steps">
                   ${(task.steps || []).map((st) => `<li>${escapeHtml(st)}</li>`).join("")}
                 </ol>
-                ${task.answer ? `<div class="formula-box">${escapeHtml(tr.answerPrefix)} ${escapeHtml(task.answer)}</div>` : ""}
+                ${task.answer ? `<div class="formula-box">Ответ / итог: ${escapeHtml(task.answer)}</div>` : ""}
                 ${task.note ? `<div class="note-warn">${escapeHtml(task.note)}</div>` : ""}
                 <div class="action-row-inline">
                   <a class="small-btn primary" href="${searchUrl}" target="_blank" rel="noopener noreferrer">
-                    ${escapeHtml(tr.videoSearch)}
+                    ▶ Найти разбор похожей задачи
                   </a>
                 </div>
               </div>
@@ -769,7 +614,6 @@ function renderTasksScreen() {
 function renderNotesScreen() {
   screenMode = "notes";
   syncDock("notes");
-  const tr = t();
 
   const container = document.getElementById("appContainer");
   container.innerHTML = `
@@ -778,10 +622,10 @@ function renderNotesScreen() {
 
     <div class="unit-banner">
       <div>
-        <div class="unit-kicker">${escapeHtml(tr.notesKicker)} · ${escapeHtml(activeCourse?.title || "Техмех")}</div>
-        <div class="unit-title">${escapeHtml(tr.notesTitle)}</div>
+        <div class="unit-kicker">Конспекты · ${escapeHtml(activeCourse?.title || "Техмех")}</div>
+        <div class="unit-title">Теория и схемы</div>
       </div>
-      <div class="unit-badge">${escapeHtml(tr.topicsCount(lessons.length))}</div>
+      <div class="unit-badge">📖 ${lessons.length} тем</div>
     </div>
 
     <div class="cards-stack">
@@ -793,7 +637,7 @@ function renderNotesScreen() {
             <button class="card-head" data-toggle-note="${idx}">
               <div>
                 <div class="card-title">${escapeHtml(lesson.shortLabel)}. ${escapeHtml(lesson.title)}</div>
-                <div class="card-sub">${escapeHtml(tr.theoryBlocks(theoryBlocks.length))}</div>
+                <div class="card-sub">${theoryBlocks.length} блока теории</div>
               </div>
               <span class="card-arrow">${isOpen ? "▲" : "▼"}</span>
             </button>
@@ -832,7 +676,6 @@ function renderSettingsScreen() {
   screenMode = "settings";
   syncDock("settings");
   applyTheme();
-  const tr = t();
 
   const container = document.getElementById("appContainer");
   container.innerHTML = `
@@ -841,19 +684,19 @@ function renderSettingsScreen() {
 
     <div class="settings-hero">
       <div>
-        <div class="settings-hero-kicker">${escapeHtml(tr.settingsKicker)}</div>
-        <div class="settings-hero-title">${escapeHtml(tr.settingsTitle)}</div>
+        <div class="settings-hero-kicker">ПАРАМЕТРЫ</div>
+        <div class="settings-hero-title">Профиль и настройки</div>
       </div>
       <div class="settings-hero-icon">⚙️</div>
     </div>
 
     <div class="profile-card">
       <div class="profile-card-head">
-        <div class="profile-card-title">${escapeHtml(tr.profileTitle)}</div>
+        <div class="profile-card-title">Профиль</div>
         <div class="profile-avatar-badge">🧑🏻‍🎓</div>
       </div>
 
-      <label class="field-label" for="profileNameInput">${escapeHtml(tr.nameLabel)}</label>
+      <label class="field-label" for="profileNameInput">Имя / подпись</label>
       <div class="input-wrap">
         <input
           class="input-control"
@@ -864,47 +707,23 @@ function renderSettingsScreen() {
         <span class="input-pen">✎</span>
       </div>
 
-      <label class="field-label">${escapeHtml(tr.themeLabel)}</label>
+      <label class="field-label">Фон / Тема оформления</label>
       <div class="theme-pills">
         <button type="button" class="theme-pill ${data.theme !== "dark" ? "active" : ""}" id="themeLightBtn">
           <span>☀️</span>
-          <span>${escapeHtml(tr.lightTheme)}</span>
+          <span>Белый</span>
         </button>
         <button type="button" class="theme-pill ${data.theme === "dark" ? "active" : ""}" id="themeDarkBtn">
           <span>🌗</span>
-          <span>${escapeHtml(tr.darkTheme)}</span>
+          <span>Тёмный</span>
         </button>
       </div>
 
-      <label class="field-label" for="langSelect">${escapeHtml(tr.langLabel)}</label>
-      <select class="select-control" id="langSelect">
-        <option value="ru" ${!isEn() ? "selected" : ""}>Русский 🇷🇺 / English 🇬🇧</option>
-        <option value="en" ${isEn() ? "selected" : ""}>English 🇬🇧</option>
-      </select>
-
-      <div class="translate-row">
-        <div class="translate-meta">
-          <div class="translate-badge">文A</div>
-          <div>
-            <div class="translate-title">${escapeHtml(tr.translateTitle)}</div>
-            <div class="translate-sub">${escapeHtml(tr.translateSub)}</div>
-          </div>
-        </div>
-        <button
-          type="button"
-          class="switch-btn ${isEn() ? "on" : ""}"
-          id="translateSwitchBtn"
-          aria-label="Translate to English"
-        >
-          <span class="switch-knob"></span>
-        </button>
-      </div>
-
-      <div class="stats-section-title">${escapeHtml(tr.statsTitle)}</div>
+      <div class="stats-section-title">Ваша статистика</div>
       <div class="mini-stats-grid">
         <div class="mini-stat-card">
           <div class="mini-stat-label">Streak:</div>
-          <div class="mini-stat-val">🔥 ${data.streak} ${escapeHtml(tr.daysUnit)}</div>
+          <div class="mini-stat-val">🔥 ${data.streak} дн.</div>
         </div>
         <div class="mini-stat-card">
           <div class="mini-stat-label">XP:</div>
@@ -917,10 +736,10 @@ function renderSettingsScreen() {
       </div>
 
       <div class="profile-actions">
-        <button type="button" class="btn-save" id="saveSettingsBtn">${escapeHtml(tr.saveBtn)}</button>
-        <button type="button" class="btn-reset" id="resetAllBtn">${escapeHtml(tr.resetBtn)}</button>
+        <button type="button" class="btn-save" id="saveSettingsBtn">✓ SAVE</button>
+        <button type="button" class="btn-reset" id="resetAllBtn">Reset progress</button>
       </div>
-      <div class="save-toast" id="saveToast" style="display:none;">${escapeHtml(tr.savedToast)}</div>
+      <div class="save-toast" id="saveToast" style="display:none;">Сохранено</div>
     </div>
   `;
 
@@ -938,20 +757,9 @@ function renderSettingsScreen() {
     renderSettingsScreen();
   });
 
-  document.getElementById("translateSwitchBtn").addEventListener("click", () => {
-    const nextEn = !isEn();
-    data.autoTranslateEn = nextEn;
-    data.lang = nextEn ? "en" : "ru";
-    saveData();
-    renderSettingsScreen();
-  });
-
   document.getElementById("saveSettingsBtn").addEventListener("click", () => {
     const val = document.getElementById("profileNameInput").value.trim();
-    data.profileName = val || t().defaultName;
-    const selectedLang = document.getElementById("langSelect").value;
-    data.lang = selectedLang;
-    data.autoTranslateEn = selectedLang === "en";
+    data.profileName = val || "Студент РПТК";
     saveData();
     renderSettingsScreen();
     const toast = document.getElementById("saveToast");
@@ -966,8 +774,6 @@ function renderSettingsScreen() {
       doneIds: [],
       infoOpen: false,
       profileName: data.profileName,
-      lang: data.lang,
-      autoTranslateEn: data.autoTranslateEn,
       theme: data.theme,
       courseId: data.courseId
     };
@@ -980,7 +786,6 @@ function renderSettingsScreen() {
 function renderPickerScreen() {
   screenMode = "picker";
   syncDock("path");
-  const tr = t();
 
   const available = catalog.filter((c) => c.enabled);
   const upcoming = catalog.filter((c) => !c.enabled);
@@ -993,10 +798,10 @@ function renderPickerScreen() {
 
     <div class="coach-row">
       <div class="coach-avatar">🎓</div>
-      <div class="coach-bubble">${escapeHtml(tr.pickerCoach)}</div>
+      <div class="coach-bubble">Что вы хотите изучать?</div>
     </div>
 
-    <div class="group-title">${escapeHtml(tr.pickerAvailable)}</div>
+    <div class="group-title">Доступно сейчас</div>
     ${available.map((c) => `
       <button class="subject-option ${c.id === activeCourse?.id ? "active" : ""}" data-pick-course="${c.id}">
         <span>${escapeHtml(c.icon || "📐")}</span>
@@ -1005,7 +810,7 @@ function renderPickerScreen() {
     `).join("")}
 
     ${upcoming.length ? `
-      <div class="group-title">${escapeHtml(tr.pickerUpcoming)}</div>
+      <div class="group-title">Следующие предметы</div>
       ${upcoming.map((c) => `
         <div class="subject-option disabled">
           <span>${escapeHtml(c.icon || "📘")}</span>
@@ -1015,7 +820,7 @@ function renderPickerScreen() {
     ` : ""}
 
     <div style="margin-top:20px;">
-      <button class="btn-3d btn-blue" style="width:100%;padding:14px;" id="confirmSubject">${escapeHtml(tr.pickerContinue)}</button>
+      <button class="btn-3d btn-blue" style="width:100%;padding:14px;" id="confirmSubject">ПРОДОЛЖИТЬ</button>
     </div>
   `;
 
@@ -1053,16 +858,15 @@ function beginLesson(idx) {
 
 function renderStepScreen() {
   const container = document.getElementById("appContainer");
-  const tr = t();
   const step = session.queue[0];
   const pct = Math.min(100, Math.round((session.doneBase / Math.max(1, session.totalBase)) * 100));
   session.answered = step.type === "theory";
 
   let badgeCls = "";
-  let badgeTxt = tr.badgeTheory;
+  let badgeTxt = "Теория";
   if (step.type === "quiz") {
     badgeCls = step.isRetry ? "retry" : "quiz";
-    badgeTxt = step.isRetry ? tr.badgeRetry : tr.badgeQuiz;
+    badgeTxt = step.isRetry ? "Повтор ошибки" : "Тест";
   }
 
   container.innerHTML = `
@@ -1096,7 +900,7 @@ function renderStepScreen() {
 
     <div class="runner-actions">
       <button class="btn-3d" id="stepContinueBtn">
-        ${escapeHtml(step.type === "theory" ? tr.nextBtn : tr.continueBtn)}
+        ${step.type === "theory" ? "Далее" : "Продолжить"}
       </button>
     </div>
   `;
@@ -1114,7 +918,6 @@ function renderStepScreen() {
 function checkChoice(choiceIdx) {
   if (session.answered) return;
   session.answered = true;
-  const tr = t();
 
   const step = session.queue[0];
   const buttons = document.querySelectorAll(".answer-btn");
@@ -1125,14 +928,14 @@ function checkChoice(choiceIdx) {
     buttons[choiceIdx].classList.add("ok");
     session.gainedXp += 15;
     box.className = "feedback-box ok";
-    box.innerHTML = `<strong>${escapeHtml(tr.correctPrefix)}</strong> ${escapeHtml(step.explain)}`;
+    box.innerHTML = `<strong>Верно! +15 XP.</strong> ${escapeHtml(step.explain)}`;
   } else {
     buttons[choiceIdx].classList.add("bad");
     buttons[step.correct].classList.add("ok");
     session.mistakes += 1;
     session.queue.push({ ...step, isRetry: true });
     box.className = "feedback-box bad";
-    box.innerHTML = `<strong>${escapeHtml(tr.wrongPrefix)}</strong> ${escapeHtml(step.explain)}`;
+    box.innerHTML = `<strong>Неверно.</strong> ${escapeHtml(step.explain)}`;
   }
 }
 
@@ -1163,7 +966,6 @@ function nextStep() {
 function renderFinishScreen() {
   screenMode = "finish";
   syncDock("path");
-  const tr = t();
 
   const perfect = session.mistakes === 0;
   const winEmoji = perfect ? "🎉" : "🙌";
@@ -1184,33 +986,33 @@ function renderFinishScreen() {
         <div class="win-emoji">${winEmoji}</div>
       </div>
 
-      <h1 class="finish-title">${escapeHtml(perfect ? tr.winPerfectTitle : tr.winGoodTitle)}</h1>
-      <p class="finish-sub">${escapeHtml(perfect ? tr.winPerfectSub : tr.winGoodSub)}</p>
+      <h1 class="finish-title">${perfect ? "Идеальный урок!" : "Урок пройден!"}</h1>
+      <p class="finish-sub">${perfect ? "Ура, победа без ошибок!" : "Отличная работа по конспекту!"}</p>
 
       <div class="stat-grid">
         <div class="stat-card xp">
-          <div class="stat-top">${escapeHtml(tr.statXp)}</div>
+          <div class="stat-top">Очки опыта</div>
           <div class="stat-val">⚡ ${session.gainedXp}</div>
         </div>
         <div class="stat-card streak">
-          <div class="stat-top">${escapeHtml(tr.statStreak)}</div>
+          <div class="stat-top">Серия</div>
           <div class="stat-val">🔥 x${nextStreak}</div>
         </div>
         <div class="stat-card speed">
-          <div class="stat-top">${escapeHtml(tr.statSpeed)}</div>
+          <div class="stat-top">Шустро</div>
           <div class="stat-val">⏱ ${speedStr}</div>
         </div>
       </div>
 
       <div class="finish-bar">
-        <button class="share-square" id="copyWinBtn" title="Copy">⇪</button>
-        <button class="btn-3d btn-blue claim-wide" id="claimRewardBtn">${escapeHtml(tr.claimBtn)}</button>
+        <button class="share-square" id="copyWinBtn" title="Скопировать итог">⇪</button>
+        <button class="btn-3d btn-blue claim-wide" id="claimRewardBtn">ЗАБРАТЬ ОПЫТ</button>
       </div>
     </div>
   `;
 
   document.getElementById("copyWinBtn").addEventListener("click", () => {
-    const txt = `${activeCourse?.title || "TechMech"} (${session.lesson.shortLabel}): +${session.gainedXp} XP in ${speedStr}!`;
+    const txt = `${activeCourse?.title || "Техмех"} (${session.lesson.shortLabel}): +${session.gainedXp} XP за ${speedStr}!`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(txt).catch(() => {});
     }
@@ -1248,7 +1050,6 @@ async function selectCourse(courseId) {
 
 async function initApp() {
   applyTheme();
-  applyDockTranslations();
   try {
     const res = await fetch("courses/index.json");
     const indexJson = await res.json();
@@ -1258,9 +1059,9 @@ async function initApp() {
   } catch {
     document.getElementById("appContainer").innerHTML = `
       <div class="score-box" style="margin-top:24px;">
-        <div style="font-weight:900;margin-bottom:8px;">Failed to load course data</div>
+        <div style="font-weight:900;margin-bottom:8px;">Не удалось загрузить данные курса</div>
         <div style="font-size:13px;color:var(--muted);line-height:1.5;">
-          Check <code>courses/index.json</code>, <code>courses/techmech/lessons.json</code>, and <code>courses/techmech/tasks.json</code>.
+          Проверьте файлы <code>courses/index.json</code>, <code>courses/techmech/lessons.json</code> и <code>courses/techmech/tasks.json</code>.
         </div>
       </div>
     `;
