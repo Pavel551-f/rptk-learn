@@ -1107,4 +1107,4 @@ function initAppleDockFeel() {
 }
 
 initAppleDockFeel();
-
+initApp();
