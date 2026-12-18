@@ -1084,5 +1084,27 @@ document.getElementById("dockSettings").addEventListener("click", () => {
   popoverVisible = false;
   renderSettingsScreen();
 });
+function initAppleDockFeel() {
+  const dock = document.getElementById("bottomDock");
+  if (!dock) return;
 
-initApp();
+  const updatePointer = (e) => {
+    const btn = e.target.closest(".dock-btn");
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const clientX = e.touches?.[0]?.clientX ?? e.clientX;
+    const clientY = e.touches?.[0]?.clientY ?? e.clientY;
+    if (typeof clientX !== "number" || typeof clientY !== "number") return;
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
+    btn.style.setProperty("--dock-x", `${Math.max(0, Math.min(100, x))}%`);
+    btn.style.setProperty("--dock-y", `${Math.max(0, Math.min(100, y))}%`);
+  };
+
+  dock.addEventListener("pointerdown", updatePointer, { passive: true });
+  dock.addEventListener("pointermove", updatePointer, { passive: true });
+  dock.addEventListener("touchstart", updatePointer, { passive: true });
+}
+
+initAppleDockFeel();
+
