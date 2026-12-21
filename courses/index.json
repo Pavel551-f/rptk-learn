@@ -1,5 +1,6 @@
 {
   "appTitle": "CNC Lab — G-код и работа на ЧПУ",
+  "examplesPath": "./courses/examples-catalog.json",
   "systemFiles": {
     "fanuc": "./courses/systems-fanuc.json",
     "iso": "./courses/systems-iso.json"
