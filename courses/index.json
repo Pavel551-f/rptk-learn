@@ -6,27 +6,43 @@
   },
   "courses": [
     {
-      "id": "g-code-basics",
+      "id": "fanuc-gcode-all",
       "system": "fanuc",
-      "title": "G-код и базовые команды",
-      "subtitle": "G00–G03, G90/G91, M-коды, схемы",
+      "title": "G-код и M-коды (FANUC)",
+      "subtitle": "Полный справочник G00–G99, циклы, M00–M99, схемы",
       "dataPath": "./courses/g-code-basics/knowledge-base.json",
       "status": "ready"
     },
     {
-      "id": "turning-cycles",
+      "id": "fanuc-turning",
       "system": "fanuc",
-      "title": "Токарная обработка",
-      "subtitle": "Оси X/Z, G50, G70–G76, резьба",
+      "title": "Токарная обработка (FANUC)",
+      "subtitle": "Оси X/Z, G50/G96, G70–G76, G92, канавки и резьба",
       "dataPath": "./courses/turning-cycles/knowledge-base.json",
       "status": "ready"
     },
     {
-      "id": "iso-basics",
+      "id": "fanuc-milling",
+      "system": "fanuc",
+      "title": "Фрезерная обработка (FANUC)",
+      "subtitle": "G17–G19, G40–G49, G73/G74/G76, циклы G80–G89",
+      "dataPath": "./courses/milling-basics/knowledge-base.json",
+      "status": "ready"
+    },
+    {
+      "id": "iso-gcode-all",
       "system": "iso",
-      "title": "Базовый ISO-код",
-      "subtitle": "Общие кадры, подачи, коррекции и циклы",
+      "title": "G-код и M-коды (ISO 6983)",
+      "subtitle": "Базовые кадры, плоскости, подачи, останов и схемы",
       "dataPath": "./courses/g-code-basics/knowledge-base.json",
+      "status": "ready"
+    },
+    {
+      "id": "iso-turning-milling",
+      "system": "iso",
+      "title": "Токарка и фрезеровка (ISO)",
+      "subtitle": "Сравнение осей, корректоров, циклов и нюансов ISO",
+      "dataPath": "./courses/iso-turning-milling/knowledge-base.json",
       "status": "ready"
     }
   ]
