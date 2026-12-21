@@ -1,41 +1,21 @@
 {
+  "appTitle": "CNC Lab — G-код и работа на ЧПУ",
   "courses": [
     {
-      "id": "techmech",
-      "title": "Техмех",
-      "fullTitle": "Техническая механика",
-      "pickerLabel": "Техмех (Статика)",
-      "subtitle": "Раздел 1 · Статика",
-      "icon": "📐",
-      "pointsPerLesson": 0.2,
-      "enabled": true,
-      "lessonsUrl": "courses/techmech/lessons.json",
-      "tasksUrl": "courses/techmech/tasks.json"
+      "id": "g-code-basics",
+      "title": "G-код и базовые команды",
+      "subtitle": "Fanuc: G00–G03, M-коды, системы координат, безопасность",
+      "icon": "cnc",
+      "dataPath": "./courses/g-code-basics/knowledge-base.json",
+      "status": "ready"
     },
     {
-      "id": "sopromat",
-      "title": "Сопромат",
-      "fullTitle": "Сопротивление материалов",
-      "pickerLabel": "Сопротивление материалов",
-      "subtitle": "Скоро",
-      "icon": "📏",
-      "pointsPerLesson": 0.2,
-      "enabled": false,
-      "lessonsUrl": "courses/sopromat/lessons.json",
-      "tasksUrl": "courses/sopromat/tasks.json"
-    },
-    {
-      "id": "detali-mashin",
-      "title": "Детали машин",
-      "fullTitle": "Детали машин",
-      "pickerLabel": "Детали машин",
-      "subtitle": "Скоро",
-      "icon": "⚙️",
-      "pointsPerLesson": 0.2,
-      "enabled": false,
-      "lessonsUrl": "courses/detali-mashin/lessons.json",
-      "tasksUrl": "courses/detali-mashin/tasks.json"
+      "id": "turning-cycles",
+      "title": "Токарная обработка",
+      "subtitle": "G71/G72, резьба, коррекция на радиус пластины",
+      "icon": "lathe",
+      "dataPath": "./courses/turning-cycles/knowledge-base.json",
+      "status": "planned"
     }
   ]
 }
-
