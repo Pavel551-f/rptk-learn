@@ -254,6 +254,29 @@ function injectAppStyles() {
       font-size:14px; font-weight:700; display:flex; justify-content:space-between; gap:8px;
     }
     .about-list span { color:var(--muted); font-weight:600; }
+    .cnc-cheat-fab {
+      position:fixed; right:14px; bottom:86px; z-index:40;
+      padding:10px 14px; border-radius:999px; border:0;
+      background:var(--purple); color:#fff; font-weight:900; font-size:13px;
+      box-shadow:0 4px 14px rgba(0,0,0,0.22); cursor:pointer;
+    }
+    .cnc-cheat-modal {
+      position:fixed; inset:0; z-index:60; background:rgba(15,23,42,0.55);
+      display:flex; align-items:flex-end; justify-content:center; padding:12px;
+    }
+    .cnc-cheat-sheet {
+      width:100%; max-width:460px; max-height:78vh; overflow-y:auto;
+      background:var(--surface); color:var(--ink); border:1.5px solid var(--border);
+      border-radius:20px; padding:16px;
+    }
+    .cnc-cheat-head {
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;
+    }
+    .cnc-cheat-head h3 { margin:0; font-size:17px; font-weight:900; }
+    .cnc-cheat-close {
+      border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink);
+      border-radius:10px; padding:6px 10px; font-weight:900; cursor:pointer;
+    }
   `;
   document.head.appendChild(style);
 }
@@ -301,15 +324,43 @@ function buildShell() {
         </div>
       </div>
       <div class="cnc-card">
+        <h3>Шпаргалка</h3>
+        <label style="display:flex; align-items:center; gap:10px; font-weight:700; font-size:14px; cursor:pointer;">
+          <input type="checkbox" id="toggleCheatSheet" style="width:18px; height:18px;">
+          Показывать кнопку «Шпаргалка» поверх экрана
+        </label>
+      </div>
+      <div class="cnc-card">
         <h3>О приложении</h3>
         <ul class="about-list">
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>1.9</span></li>
+          <li>Версия <span>2.0</span></li>
         </ul>
       </div>
     </section>
+    <button type="button" class="cnc-cheat-fab is-hidden" id="cheatFab">Шпаргалка</button>
+    <div class="cnc-cheat-modal is-hidden" id="cheatModal">
+      <div class="cnc-cheat-sheet">
+        <div class="cnc-cheat-head">
+          <h3>Быстрая шпаргалка ЧПУ</h3>
+          <button type="button" class="cnc-cheat-close" id="cheatClose">✕</button>
+        </div>
+        <ul class="cnc-list">
+          <li><code>G20 / G21</code> — дюймы / миллиметры</li>
+          <li><code>G90 / G91</code> — абсолютные / приращения</li>
+          <li><code>G94 / G95</code> — мм/мин / мм/об</li>
+          <li><code>G96 / G97</code> — пост. скорость резания / пост. обороты</li>
+          <li><code>G17 / G18 / G19</code> — плоскости XY / ZX / YZ</li>
+          <li><code>G40 / G49 / G80</code> — отмена радиуса / длины / циклов</li>
+          <li><code>M03 / M04 / M05</code> — шпиндель по ЧС / против / стоп</li>
+          <li><code>M06</code> — смена инструмента</li>
+          <li><code>M08 / M09</code> — СОЖ вкл / выкл</li>
+          <li><code>M00 / M01 / M30</code> — стоп / по выбору / конец УП</li>
+        </ul>
+      </div>
+    </div>
   `;
 
   document.getElementById('btnBackToSystems')?.addEventListener('click', () => renderNotesSystems());
@@ -321,6 +372,25 @@ function buildShell() {
       renderExamples(examplesCatalog);
       renderBlueprintTrainer(blueprintTrainer);
     });
+  });
+
+  const cheatToggle = document.getElementById('toggleCheatSheet');
+  const cheatFab = document.getElementById('cheatFab');
+  const cheatModal = document.getElementById('cheatModal');
+  const cheatClose = document.getElementById('cheatClose');
+
+  const applyCheat = (on) => {
+    if (cheatToggle) cheatToggle.checked = on;
+    cheatFab?.classList.toggle('is-hidden', !on);
+    localStorage.setItem('cnc-cheat-enabled', on ? '1' : '0');
+  };
+
+  applyCheat(localStorage.getItem('cnc-cheat-enabled') === '1');
+  cheatToggle?.addEventListener('change', (e) => applyCheat(e.target.checked));
+  cheatFab?.addEventListener('click', () => cheatModal?.classList.remove('is-hidden'));
+  cheatClose?.addEventListener('click', () => cheatModal?.classList.add('is-hidden'));
+  cheatModal?.addEventListener('click', (e) => {
+    if (e.target === cheatModal) cheatModal.classList.add('is-hidden');
   });
 
   initTheme();
@@ -528,9 +598,8 @@ function renderBlueprintTrainer(items = []) {
   }
 
   const solvedCount = filtered.filter((q) => userBlueprintAnswers[q.id] === q.answer).length;
-  const headerHtml = `<div class="cnc-subtitle" style="margin-bottom:10px;">Решено по чертежам: ${solvedCount} из ${filtered.length}</div>`;
+  container.innerHTML = `<div class="cnc-subtitle" style="margin-bottom:10px;">Решено по чертежам: ${solvedCount} из ${filtered.length}</div>`;
 
-  container.innerHTML = headerHtml;
   filtered.forEach((item) => {
     const card = document.createElement('article');
     const picked = userBlueprintAnswers[item.id];
