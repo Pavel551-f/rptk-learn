@@ -2,7 +2,8 @@ let currentCourse = null;
 let currentCourseList = [];
 let examplesCatalog = [];
 let blueprintTrainer = [];
-let exampleFilter = 'all'; // 'all' | 'turning' | 'milling'
+let exampleFilter = 'turning'; // 'turning' | 'milling'
+let trainerFilter = 'turning'; // 'turning' | 'milling'
 let activeTab = 'tests';
 let notesView = 'systems'; // 'systems' | 'courses' | 'detail'
 let selectedSystem = 'fanuc';
@@ -128,6 +129,26 @@ function getDiagramSvg(name) {
         <text x="255" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="var(--purple)">L = 22 (канавка Ø17)</text>
       </svg>
     `,
+    'drawing-turning-groove': `
+      <svg viewBox="0 0 360 175" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="171" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <line x1="18" y1="90" x2="342" y2="90" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="10 4 2 4"/>
+        <rect x="55" y="48" width="240" height="84" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+        <rect x="206" y="64" width="22" height="52" fill="var(--surface)" stroke="var(--purple)" stroke-width="2"/>
+        <text x="217" y="40" text-anchor="middle" font-size="10" font-weight="900" fill="var(--purple)">Z-18 · 3мм</text>
+        <text x="217" y="156" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">Дно Ø32 (верх Ø40)</text>
+      </svg>
+    `,
+    'drawing-turning-taper': `
+      <svg viewBox="0 0 360 175" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="171" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <line x1="18" y1="90" x2="342" y2="90" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="10 4 2 4"/>
+        <polygon points="65,46 185,46 295,68 295,112 185,134 65,134" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <text x="318" y="94" font-size="10" font-weight="900" fill="var(--green)">Ø28</text>
+        <text x="28" y="94" font-size="10" font-weight="900" fill="var(--ink)">Ø44</text>
+        <text x="240" y="156" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">L = 30</text>
+      </svg>
+    `,
     'drawing-milling-plate': `
       <svg viewBox="0 0 360 185" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
         <rect x="2" y="2" width="356" height="181" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
@@ -154,6 +175,20 @@ function getDiagramSvg(name) {
         <text x="180" y="22" text-anchor="middle" font-size="10" font-weight="900" fill="var(--ink)">Карман 80×60 (Z−8)</text>
         <text x="180" y="170" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">Углы R6 · G41/G42</text>
       </svg>
+    `,
+    'drawing-milling-boltcircle': `
+      <svg viewBox="0 0 360 185" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="181" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <circle cx="180" cy="92" r="56" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="180" cy="92" r="40" fill="none" stroke="var(--blue)" stroke-width="1.4" stroke-dasharray="5 3"/>
+        <circle cx="220" cy="92" r="5" fill="var(--purple)"/>
+        <circle cx="200" cy="126.6" r="5" fill="var(--purple)"/>
+        <circle cx="160" cy="126.6" r="5" fill="var(--purple)"/>
+        <circle cx="140" cy="92" r="5" fill="var(--purple)"/>
+        <circle cx="160" cy="57.4" r="5" fill="var(--purple)"/>
+        <circle cx="200" cy="57.4" r="5" fill="var(--purple)"/>
+        <text x="180" y="170" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">6×Ø6.5 по Ø80 · Фланец Ø110</text>
+      </svg>
     `
   };
   return diagrams[name] || '';
@@ -166,44 +201,50 @@ function injectAppStyles() {
   style.textContent = `
     .is-hidden { display:none !important; }
     .cnc-header { display:flex; flex-direction:column; gap:4px; margin-bottom:14px; }
-    .cnc-header h1 { margin:0; font-size:22px; font-weight:900; color:var(--ink); }
-    .cnc-subtitle { font-size:13px; color:var(--muted); font-weight:700; }
+    .cnc-header h1 { margin:0; font-size:21px; font-weight:900; color:var(--ink); }
+    .cnc-subtitle { font-size:12.5px; color:var(--muted); font-weight:700; }
     .cnc-filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
     .cnc-chip {
-      padding:8px 12px; border-radius:999px; border:1.5px solid var(--border);
+      padding:7px 12px; border-radius:999px; border:1.5px solid var(--border);
       background:var(--surface); color:var(--ink); font-weight:800; font-size:12px; cursor:pointer;
     }
     .cnc-chip.is-active { background:var(--purple); border-color:var(--purple-dark); color:#fff; }
-    .cnc-section-title { margin:18px 0 10px; font-size:18px; font-weight:900; color:var(--ink); }
+    .cnc-section-title { margin:20px 0 8px; font-size:16px; font-weight:900; color:var(--ink); }
+    .cnc-progress {
+      height:7px; border-radius:999px; background:var(--surface-soft);
+      border:1px solid var(--border); overflow:hidden; margin-bottom:12px;
+    }
+    .cnc-progress > span { display:block; height:100%; background:var(--green); transition:width 0.2s ease; }
     .cnc-menu-list { display:flex; flex-direction:column; gap:10px; }
     .cnc-menu-card {
       width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
-      padding:16px; border-radius:18px; border:1.5px solid var(--border);
+      padding:15px; border-radius:18px; border:1.5px solid var(--border);
       background:var(--surface); color:var(--ink); text-align:left; cursor:pointer;
       box-shadow:0 4px 12px rgba(0,0,0,0.04); transition:transform 0.12s ease;
     }
     .cnc-menu-card:active { transform:scale(0.98); }
-    .cnc-menu-title { font-size:16px; font-weight:900; margin-bottom:3px; }
+    .cnc-menu-title { font-size:15px; font-weight:900; margin-bottom:3px; }
     .cnc-menu-sub { font-size:12px; color:var(--muted); font-weight:600; line-height:1.35; }
     .cnc-menu-arrow { font-size:18px; font-weight:900; color:var(--purple); flex-shrink:0; }
     .cnc-back-btn {
       display:inline-flex; align-items:center; gap:6px; margin-bottom:12px;
-      padding:9px 14px; border-radius:12px; border:1.5px solid var(--border);
-      background:var(--surface); color:var(--ink); font-weight:800; font-size:14px; cursor:pointer;
+      padding:8px 13px; border-radius:12px; border:1.5px solid var(--border);
+      background:var(--surface); color:var(--ink); font-weight:800; font-size:13px; cursor:pointer;
     }
     .cnc-card {
-      border:1.5px solid var(--border); border-radius:18px; padding:16px;
-      margin-bottom:14px; background:var(--surface); color:var(--ink);
+      border:1.5px solid var(--border); border-left:4px solid var(--purple);
+      border-radius:18px; padding:15px; margin-bottom:14px;
+      background:var(--surface); color:var(--ink);
     }
-    .cnc-card.is-solved { border-color: var(--green); }
-    .cnc-card.is-failed { border-color: var(--red); }
-    .cnc-card h3 { margin:0 0 10px; font-size:17px; font-weight:900; }
+    .cnc-card.is-solved { border-color: var(--green); border-left-color: var(--green); }
+    .cnc-card.is-failed { border-color: var(--red); border-left-color: var(--red); }
+    .cnc-card h3 { margin:0 0 8px; font-size:16px; font-weight:900; }
     .cnc-meta-badge {
       display:inline-block; font-size:11px; font-weight:900; padding:3px 8px;
       border-radius:8px; background:var(--surface-soft); color:var(--purple); margin-bottom:8px;
     }
-    .cnc-list { margin:0; padding-left:18px; line-height:1.5; }
-    .cnc-list li { margin-bottom:6px; font-size:14px; }
+    .cnc-list { margin:0; padding-left:18px; line-height:1.48; }
+    .cnc-list li { margin-bottom:5px; font-size:13.5px; }
     .cnc-list code {
       font-family:ui-monospace,Consolas,monospace; font-weight:800;
       color:var(--purple); background:var(--surface-soft); padding:2px 6px; border-radius:6px;
@@ -218,7 +259,7 @@ function injectAppStyles() {
     .cnc-copy-btn.is-copied { border-color:var(--green); color:#4ade80; }
     .cnc-code {
       margin:10px 0; padding:12px; border-radius:12px; background:#0f172a; color:#e2e8f0;
-      overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:13px; line-height:1.5;
+      overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:12.5px; line-height:1.5;
     }
     .gcode-g { color:#38bdf8; font-weight:700; }
     .gcode-m { color:#f472b6; font-weight:700; }
@@ -236,34 +277,42 @@ function injectAppStyles() {
       padding:10px 16px; border-radius:12px; border:0; background:var(--green); color:#fff;
       font-weight:900; cursor:pointer; box-shadow:0 3px 0 var(--green-dark);
     }
-    .cnc-feedback { margin-top:8px; font-size:13px; font-weight:800; }
+    .cnc-feedback { margin-top:8px; font-size:12.5px; font-weight:800; }
     .cnc-feedback.ok, .cnc-feedback .ok { color:var(--green); }
     .cnc-feedback.err, .cnc-feedback .err { color:var(--red); }
-    .cnc-explain { margin-top:8px; font-size:13px; color:var(--muted); line-height:1.45; }
+    .cnc-explain { margin-top:8px; font-size:12.5px; color:var(--muted); line-height:1.45; }
     .cnc-options { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
     .cnc-option {
-      text-align:left; padding:12px 14px; border-radius:12px;
+      text-align:left; padding:11px 13px; border-radius:12px;
       border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink);
-      font-weight:700; font-size:14px; cursor:pointer;
+      font-weight:700; font-size:13px; cursor:pointer;
     }
     .cnc-option.is-correct { border-color:var(--green); background:rgba(72,184,75,0.16); }
     .cnc-option.is-wrong { border-color:var(--red); background:rgba(255,75,75,0.16); }
     .about-list { display:flex; flex-direction:column; gap:8px; margin:0; padding:0; list-style:none; }
     .about-list li {
-      padding:10px 12px; border-radius:12px; background:var(--surface-soft);
-      font-size:14px; font-weight:700; display:flex; justify-content:space-between; gap:8px;
+      padding:9px 12px; border-radius:12px; background:var(--surface-soft);
+      font-size:12.5px; font-weight:700; display:flex; justify-content:space-between; gap:8px;
     }
     .about-list span { color:var(--muted); font-weight:600; }
+    #panel-settings { font-size:13px; }
+    #panel-settings label { font-size:12.5px !important; }
+    #bottomDock .dock-btn { padding:6px 2px !important; min-width:0 !important; gap:3px !important; }
+    #bottomDock .dock-label {
+      font-size:10px !important; line-height:1.1 !important;
+      white-space:nowrap !important; letter-spacing:-0.02em !important;
+    }
     .cnc-cheat-fab {
       position:fixed; right:14px; bottom:86px; z-index:40;
       padding:10px 14px; border-radius:999px; border:0;
-      background:var(--purple); color:#fff; font-weight:900; font-size:13px;
+      background:var(--purple); color:#fff; font-weight:900; font-size:12px;
       box-shadow:0 4px 14px rgba(0,0,0,0.22); cursor:pointer;
     }
     .cnc-cheat-modal {
       position:fixed; inset:0; z-index:60; background:rgba(15,23,42,0.55);
       display:flex; align-items:flex-end; justify-content:center; padding:12px;
     }
+    .cnc-cheat-modal.is-hidden { display:none !important; }
     .cnc-cheat-sheet {
       width:100%; max-width:460px; max-height:78vh; overflow-y:auto;
       background:var(--surface); color:var(--ink); border:1.5px solid var(--border);
@@ -272,7 +321,7 @@ function injectAppStyles() {
     .cnc-cheat-head {
       display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;
     }
-    .cnc-cheat-head h3 { margin:0; font-size:17px; font-weight:900; }
+    .cnc-cheat-head h3 { margin:0; font-size:16px; font-weight:900; }
     .cnc-cheat-close {
       border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink);
       border-radius:10px; padding:6px 10px; font-weight:900; cursor:pointer;
@@ -295,12 +344,15 @@ function buildShell() {
     <section id="panel-tasks" class="cnc-panel is-hidden"></section>
     <section id="panel-examples" class="cnc-panel is-hidden">
       <div class="cnc-filter-row" id="examples-filters">
-        <button type="button" class="cnc-chip is-active" data-filter="all">Все</button>
-        <button type="button" class="cnc-chip" data-filter="turning">Токарные</button>
+        <button type="button" class="cnc-chip is-active" data-filter="turning">Токарные</button>
         <button type="button" class="cnc-chip" data-filter="milling">Фрезерные</button>
       </div>
       <div id="examples-list"></div>
-      <h2 class="cnc-section-title">Мини-тренажёр по чтению чертежей</h2>
+      <h2 class="cnc-section-title">Тренер чертежей</h2>
+      <div class="cnc-filter-row" id="trainer-filters">
+        <button type="button" class="cnc-chip is-active" data-filter="turning">Токарные</button>
+        <button type="button" class="cnc-chip" data-filter="milling">Фрезерные</button>
+      </div>
       <div id="blueprint-trainer"></div>
     </section>
     <section id="panel-notes" class="cnc-panel is-hidden">
@@ -325,7 +377,7 @@ function buildShell() {
       </div>
       <div class="cnc-card">
         <h3>Шпаргалка</h3>
-        <label style="display:flex; align-items:center; gap:10px; font-weight:700; font-size:14px; cursor:pointer;">
+        <label style="display:flex; align-items:center; gap:10px; font-weight:700; font-size:12.5px; cursor:pointer;">
           <input type="checkbox" id="toggleCheatSheet" style="width:18px; height:18px;">
           Показывать кнопку «Шпаргалка» поверх экрана
         </label>
@@ -336,7 +388,7 @@ function buildShell() {
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>2.0</span></li>
+          <li>Версия <span>2.1</span></li>
         </ul>
       </div>
     </section>
@@ -365,11 +417,19 @@ function buildShell() {
 
   document.getElementById('btnBackToSystems')?.addEventListener('click', () => renderNotesSystems());
   document.getElementById('btnBackToCourses')?.addEventListener('click', () => renderNotesCourses(selectedSystem));
+
   document.querySelectorAll('#examples-filters .cnc-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
-      exampleFilter = chip.dataset.filter || 'all';
+      exampleFilter = chip.dataset.filter || 'turning';
       document.querySelectorAll('#examples-filters .cnc-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
       renderExamples(examplesCatalog);
+    });
+  });
+
+  document.querySelectorAll('#trainer-filters .cnc-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      trainerFilter = chip.dataset.filter || 'turning';
+      document.querySelectorAll('#trainer-filters .cnc-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
       renderBlueprintTrainer(blueprintTrainer);
     });
   });
@@ -525,9 +585,9 @@ function renderExamples(items = []) {
   const listEl = document.getElementById('examples-list');
   if (!listEl) return;
 
-  const filtered = items.filter((ex) => exampleFilter === 'all' || ex.machineType === exampleFilter);
+  const filtered = items.filter((ex) => ex.machineType === exampleFilter);
   if (!filtered.length) {
-    listEl.innerHTML = '<div class="cnc-card">Примеров для этого фильтра пока нет.</div>';
+    listEl.innerHTML = '<div class="cnc-card">Примеров для этого раздела пока нет.</div>';
     return;
   }
 
@@ -591,14 +651,18 @@ function renderBlueprintTrainer(items = []) {
   const container = document.getElementById('blueprint-trainer');
   if (!container) return;
 
-  const filtered = items.filter((q) => exampleFilter === 'all' || q.machineType === exampleFilter);
+  const filtered = items.filter((q) => q.machineType === trainerFilter);
   if (!filtered.length) {
-    container.innerHTML = '<div class="cnc-card">Вопросов по чертежам для этого фильтра нет.</div>';
+    container.innerHTML = '<div class="cnc-card">Вопросов по чертежам для этого раздела нет.</div>';
     return;
   }
 
   const solvedCount = filtered.filter((q) => userBlueprintAnswers[q.id] === q.answer).length;
-  container.innerHTML = `<div class="cnc-subtitle" style="margin-bottom:10px;">Решено по чертежам: ${solvedCount} из ${filtered.length}</div>`;
+  const pct = filtered.length ? Math.round((solvedCount / filtered.length) * 100) : 0;
+  container.innerHTML = `
+    <div class="cnc-subtitle" style="margin-bottom:6px;">Решено: ${solvedCount} из ${filtered.length} (${pct}%)</div>
+    <div class="cnc-progress"><span style="width:${pct}%"></span></div>
+  `;
 
   filtered.forEach((item) => {
     const card = document.createElement('article');
@@ -622,7 +686,7 @@ function renderBlueprintTrainer(items = []) {
       <div class="cnc-meta-badge">Чертёж · ${kind}</div>
       <h3>${escapeHtml(item.title || '')}</h3>
       ${item.diagram ? getDiagramSvg(item.diagram) : ''}
-      <p style="font-size:14px; margin:6px 0 10px; line-height:1.45;">${escapeHtml(item.prompt || '')}</p>
+      <p style="font-size:13px; margin:6px 0 10px; line-height:1.45;">${escapeHtml(item.prompt || '')}</p>
       <div class="cnc-options">${optionsHtml}</div>
       ${
         picked === undefined
@@ -668,7 +732,7 @@ function switchTab(tab) {
     if (subEl) subEl.textContent = `Задачи: ${ok} из ${tasks.length} решено`;
   } else if (tab === 'examples') {
     if (titleEl) titleEl.textContent = 'Примеры и чертежи';
-    if (subEl) subEl.textContent = 'Размеры, техтребования, УП и мини-тренажёр';
+    if (subEl) subEl.textContent = 'Размеры, техтребования, УП и тренер чертежей';
     renderExamples(examplesCatalog);
     renderBlueprintTrainer(blueprintTrainer);
   } else if (tab === 'notes') {
@@ -803,14 +867,14 @@ function renderTasks(tasks = []) {
 
     const stepsList = Array.isArray(task.steps) && task.steps.length
       ? `<details style="margin-top:10px;"><summary style="font-weight:800; cursor:pointer;">Показать разбор</summary><ol style="margin-top:6px; padding-left:20px;">${task.steps
-          .map((s) => `<li style="margin-bottom:4px; font-size:14px;">${escapeHtml(s)}</li>`)
+          .map((s) => `<li style="margin-bottom:4px; font-size:13.5px;">${escapeHtml(s)}</li>`)
           .join('')}</ol></details>`
       : '';
 
     const savedVal = userTaskAnswers[task.id] || '';
     card.innerHTML = `
       <h3>${escapeHtml(task.title || '')}</h3>
-      ${task.given ? `<p style="font-size:14px; margin:0 0 8px;">${escapeHtml(task.given)}</p>` : ''}
+      ${task.given ? `<p style="font-size:13.5px; margin:0 0 8px;">${escapeHtml(task.given)}</p>` : ''}
       ${codeBlock}
       <div class="cnc-check-row">
         <input type="text" class="cnc-input" placeholder="Введи кадр или ответ..." value="${escapeHtml(savedVal)}">
