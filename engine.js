@@ -1,10 +1,9 @@
 let currentCourse = null;
 let currentCourseList = [];
-let activeTab = 'theory';
+let activeTab = 'tests'; // По умолчанию открываются Тесты
 const userTaskAnswers = {};
 const userTestAnswers = {};
 
-// --- Нормализация путей для GitHub Pages и Vercel ---
 function resolveCoursePath(path) {
   if (!path) return './courses/index.json';
   const trimmed = String(path).trim();
@@ -14,11 +13,9 @@ function resolveCoursePath(path) {
 }
 
 function toAppUrl(relPath) {
-  const safe = resolveCoursePath(relPath);
-  return new URL(safe, document.baseURI).toString();
+  return new URL(resolveCoursePath(relPath), document.baseURI).toString();
 }
 
-// --- Экранирование и подсветка G-кода ---
 function escapeHtml(str = '') {
   return String(str)
     .replaceAll('&', '&amp;')
@@ -32,139 +29,174 @@ function highlightGcode(code = '') {
   return escaped
     .replace(/(\;[^\n]*|\([^\)]*\))/g, '<span class="gcode-comment">$1</span>')
     .replace(/\b(N\d+)\b/g, '<span class="gcode-line">$1</span>')
-    .replace(/\b(G0?0|G0?1|G0?2|G0?3|G21|G28|G5[4-9]|G7[1-6]|G8[1-3]|G90|G91|G94|G95|G97)\b/g, '<span class="gcode-g">$1</span>')
-    .replace(/\b(M0?0|M0?3|M0?4|M0?5|M0?6|M0?8|M0?9|M30)\b/g, '<span class="gcode-m">$1</span>')
-    .replace(/\b([XYZIJKRFS])(-?\d+(?:\.\d+)?)\b/g, '<span class="gcode-axis">$1</span><span class="gcode-num">$2</span>')
+    .replace(/\b(G\d+(?:\.\d+)?)\b/g, '<span class="gcode-g">$1</span>')
+    .replace(/\b(M\d+)\b/g, '<span class="gcode-m">$1</span>')
+    .replace(/\b([XYZUVWABCIJKRFSQP])(-?\d+(?:\.\d+)?)\b/g, '<span class="gcode-axis">$1</span><span class="gcode-num">$2</span>')
     .replace(/\b(T\d+)\b/g, '<span class="gcode-tool">$1</span>');
 }
 
-// --- Поиск контейнеров (поддерживает разные id в index.html) ---
-function pickEl(ids) {
-  for (const id of ids) {
-    const el = document.getElementById(id);
-    if (el) return el;
-  }
-  return null;
-}
-
-function ensureAppShell() {
-  const titleEl = pickEl(['course-title', 'app-title']);
-  const switcherEl = pickEl(['course-switcher', 'courses-dock', 'course-dock']);
-  const theoryEl = pickEl(['theory-container', 'theory-list', 'tab-theory']);
-  const tasksEl = pickEl(['tasks-container', 'tasks-list', 'tab-tasks']);
-  const testsEl = pickEl(['tests-container', 'tests-list', 'tab-tests']);
-
-  if (theoryEl && tasksEl && testsEl) {
-    return { titleEl, switcherEl, theoryEl, tasksEl, testsEl };
-  }
-
-  // Если в index.html ещё нет готовых блоков — создаём аккуратный каркас автоматически
-  let root = pickEl(['app', 'root']);
-  if (!root) {
-    root = document.createElement('main');
-    root.id = 'app';
-    document.body.prepend(root);
-  }
-
-  root.innerHTML = `
-    <header class="cnc-header">
-      <h1 id="course-title">CNC Lab</h1>
-      <div id="course-switcher" class="cnc-switcher"></div>
-      <nav class="cnc-tabs" role="tablist">
-        <button type="button" class="cnc-tab is-active" data-tab="theory">Теория</button>
-        <button type="button" class="cnc-tab" data-tab="tasks">Задачи</button>
-        <button type="button" class="cnc-tab" data-tab="tests">Тесты</button>
-      </nav>
-    </header>
-    <section id="theory-container" class="cnc-panel"></section>
-    <section id="tasks-container" class="cnc-panel is-hidden"></section>
-    <section id="tests-container" class="cnc-panel is-hidden"></section>
-  `;
-
-  injectDefaultStyles();
-  bindTabs();
-
-  return {
-    titleEl: document.getElementById('course-title'),
-    switcherEl: document.getElementById('course-switcher'),
-    theoryEl: document.getElementById('theory-container'),
-    tasksEl: document.getElementById('tasks-container'),
-    testsEl: document.getElementById('tests-container')
-  };
-}
-
-function bindTabs() {
-  const tabs = document.querySelectorAll('.cnc-tab[data-tab]');
-  tabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.tab;
-      tabs.forEach((b) => b.classList.toggle('is-active', b === btn));
-      document.getElementById('theory-container')?.classList.toggle('is-hidden', activeTab !== 'theory');
-      document.getElementById('tasks-container')?.classList.toggle('is-hidden', activeTab !== 'tasks');
-      document.getElementById('tests-container')?.classList.toggle('is-hidden', activeTab !== 'tests');
-    });
-  });
-}
-
-function injectDefaultStyles() {
-  if (document.getElementById('cnc-engine-styles')) return;
+function injectAppStyles() {
+  if (document.getElementById('cnc-app-styles')) return;
   const style = document.createElement('style');
-  style.id = 'cnc-engine-styles';
+  style.id = 'cnc-app-styles';
   style.textContent = `
-    .cnc-header { display:flex; flex-direction:column; gap:12px; margin-bottom:20px; }
-    .cnc-switcher { display:flex; flex-wrap:wrap; gap:8px; }
-    .cnc-course-btn, .cnc-tab {
-      padding:8px 14px; border-radius:10px; border:1px solid #334155;
-      background:#0f172a; color:#e2e8f0; cursor:pointer; font:inherit;
-    }
-    .cnc-course-btn.is-active, .cnc-tab.is-active {
-      background:#2563eb; border-color:#3b82f6; color:#fff;
-    }
-    .cnc-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .cnc-header { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .cnc-header h1 { margin:0; font-size:22px; font-weight:900; color:var(--ink); }
+    .cnc-subtitle { font-size:13px; color:var(--muted); font-weight:700; }
     .cnc-panel.is-hidden { display:none; }
+    .cnc-switcher { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .cnc-course-btn {
+      flex:1; min-width:140px; padding:10px 14px; border-radius:14px;
+      border:1.5px solid var(--border); background:var(--surface);
+      color:var(--ink); font-weight:800; font-size:14px; cursor:pointer;
+      transition: all 0.15s ease;
+    }
+    .cnc-course-btn.is-active {
+      background:var(--purple); border-color:var(--purple-dark); color:#fff;
+      box-shadow:0 3px 0 var(--purple-dark);
+    }
     .cnc-card {
-      border:1px solid #334155; border-radius:14px; padding:16px;
-      margin-bottom:14px; background:#111827; color:#f1f5f9;
+      border:1.5px solid var(--border); border-radius:18px; padding:16px;
+      margin-bottom:14px; background:var(--surface); color:var(--ink);
+      box-shadow:0 4px 12px rgba(0,0,0,0.04);
+    }
+    .cnc-card h3 { margin:0 0 10px; font-size:17px; font-weight:900; }
+    .cnc-list { margin:0; padding-left:18px; line-height:1.5; }
+    .cnc-list li { margin-bottom:8px; font-size:14px; }
+    .cnc-list code {
+      font-family:ui-monospace,Consolas,monospace; font-weight:800;
+      color:var(--purple); background:var(--surface-soft);
+      padding:2px 6px; border-radius:6px;
     }
     .cnc-code {
-      margin:10px 0; padding:12px; border-radius:10px;
-      background:#020617; overflow-x:auto; font-family:ui-monospace,Consolas,monospace;
-      font-size:14px; line-height:1.5; border:1px solid #1e293b;
+      margin:10px 0; padding:12px; border-radius:12px;
+      background:#0f172a; color:#e2e8f0; overflow-x:auto;
+      font-family:ui-monospace,Consolas,monospace; font-size:14px; line-height:1.5;
     }
-    .gcode-g { color:#38bdf8; font-weight:600; }
-    .gcode-m { color:#f472b6; font-weight:600; }
+    .gcode-g { color:#38bdf8; font-weight:700; }
+    .gcode-m { color:#f472b6; font-weight:700; }
     .gcode-axis { color:#4ade80; }
     .gcode-num { color:#fde047; }
-    .gcode-tool { color:#fb923c; font-weight:600; }
+    .gcode-tool { color:#fb923c; font-weight:700; }
     .gcode-line { color:#94a3b8; }
     .gcode-comment { color:#64748b; font-style:italic; }
     .cnc-check-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
     .cnc-input {
-      flex:1; min-width:220px; padding:8px 12px; border-radius:8px;
-      border:1px solid #475569; background:#020617; color:#f8fafc; font:inherit;
+      flex:1; min-width:180px; padding:10px 12px; border-radius:12px;
+      border:1.5px solid var(--border); background:var(--surface-soft);
+      color:var(--ink); font:inherit; font-weight:700;
     }
     .cnc-btn {
-      padding:8px 14px; border-radius:8px; border:0;
-      background:#16a34a; color:#fff; cursor:pointer; font:inherit;
+      padding:10px 16px; border-radius:12px; border:0;
+      background:var(--green); color:#fff; font-weight:900;
+      cursor:pointer; box-shadow:0 3px 0 var(--green-dark);
     }
-    .cnc-feedback { margin-top:8px; font-size:14px; }
-    .cnc-feedback.ok { color:#4ade80; }
-    .cnc-feedback.err { color:#f87171; }
-    .cnc-options { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
-    .cnc-option { text-align:left; padding:8px 12px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#e2e8f0; cursor:pointer; }
-    .cnc-option.is-selected { border-color:#60a5fa; background:#1e3a8a; }
-    .cnc-option.is-correct { border-color:#22c55e; background:#14532d; }
-    .cnc-option.is-wrong { border-color:#ef4444; background:#7f1d1d; }
+    .cnc-feedback { margin-top:8px; font-size:13px; font-weight:800; }
+    .cnc-feedback.ok, .cnc-feedback .ok { color:var(--green); }
+    .cnc-feedback.err, .cnc-feedback .err { color:var(--red); }
+    .cnc-options { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+    .cnc-option {
+      text-align:left; padding:12px 14px; border-radius:12px;
+      border:1.5px solid var(--border); background:var(--surface-soft);
+      color:var(--ink); font-weight:700; font-size:14px; cursor:pointer;
+    }
+    .cnc-option.is-correct { border-color:var(--green); background:rgba(72,184,75,0.16); }
+    .cnc-option.is-wrong { border-color:var(--red); background:rgba(255,75,75,0.16); }
   `;
   document.head.appendChild(style);
 }
 
-// --- Рендер переключателя курсов ---
-function renderCourseSwitcher(courses) {
-  const { switcherEl } = ensureAppShell();
-  if (!switcherEl) return;
+function buildShell() {
+  injectAppStyles();
+  const root = document.getElementById('appContainer') || document.body;
+  if (document.getElementById('panel-tests')) return;
 
+  root.innerHTML = `
+    <header class="cnc-header">
+      <h1 id="course-title">CNC Lab</h1>
+      <div class="cnc-subtitle" id="tab-subtitle">Проверка знаний</div>
+    </header>
+    <section id="panel-tests" class="cnc-panel"></section>
+    <section id="panel-tasks" class="cnc-panel is-hidden"></section>
+    <section id="panel-notes" class="cnc-panel is-hidden">
+      <div id="course-switcher" class="cnc-switcher"></div>
+      <div id="theory-container"></div>
+    </section>
+    <section id="panel-settings" class="cnc-panel is-hidden">
+      <div class="cnc-card">
+        <h3>Оформление</h3>
+        <div class="theme-pills">
+          <button type="button" class="theme-pill" id="btnLightTheme">☀️ Светлая</button>
+          <button type="button" class="theme-pill" id="btnDarkTheme">🌙 Тёмная</button>
+        </div>
+      </div>
+      <div class="cnc-card">
+        <h3>О приложении</h3>
+        <p style="margin:0; font-size:14px; color:var(--muted);">Тренажёр G-кода, M-кодов и наладки ЧПУ (база Fanuc / ISO).</p>
+      </div>
+    </section>
+  `;
+
+  initTheme();
+  bindBottomDock();
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('cnc-theme') || 'light';
+  const apply = (theme) => {
+    document.body.classList.toggle('theme-dark', theme === 'dark');
+    localStorage.setItem('cnc-theme', theme);
+    document.getElementById('btnLightTheme')?.classList.toggle('active', theme === 'light');
+    document.getElementById('btnDarkTheme')?.classList.toggle('active', theme === 'dark');
+  };
+  apply(saved);
+  document.getElementById('btnLightTheme')?.addEventListener('click', () => apply('light'));
+  document.getElementById('btnDarkTheme')?.addEventListener('click', () => apply('dark'));
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  const subtitles = {
+    tests: 'Тесты и самопроверка',
+    tasks: 'Практические задачи и разбор кадров',
+    notes: 'Полный справочник и конспекты',
+    settings: 'Настройки приложения'
+  };
+  const subEl = document.getElementById('tab-subtitle');
+  if (subEl) subEl.textContent = subtitles[tab] || '';
+
+  ['tests', 'tasks', 'notes', 'settings'].forEach((name) => {
+    document.getElementById(`panel-${name}`)?.classList.toggle('is-hidden', name !== tab);
+  });
+
+  const btnMap = {
+    tests: document.getElementById('dockPath') || document.getElementById('dockTests'),
+    tasks: document.getElementById('dockTasks'),
+    notes: document.getElementById('dockNotes'),
+    settings: document.getElementById('dockSettings')
+  };
+  Object.entries(btnMap).forEach(([name, btn]) => {
+    btn?.classList.toggle('active', name === tab);
+  });
+}
+
+function bindBottomDock() {
+  const btnTests = document.getElementById('dockPath') || document.getElementById('dockTests');
+  const btnTasks = document.getElementById('dockTasks');
+  const btnNotes = document.getElementById('dockNotes');
+  const btnSettings = document.getElementById('dockSettings');
+
+  btnTests?.addEventListener('click', () => switchTab('tests'));
+  btnTasks?.addEventListener('click', () => switchTab('tasks'));
+  btnNotes?.addEventListener('click', () => switchTab('notes'));
+  btnSettings?.addEventListener('click', () => switchTab('settings'));
+}
+
+function renderCourseSwitcher(courses) {
+  const switcherEl = document.getElementById('course-switcher');
+  if (!switcherEl) return;
   switcherEl.innerHTML = '';
+
   courses.forEach((course) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -180,13 +212,11 @@ function renderCourseSwitcher(courses) {
   });
 }
 
-// --- Рендер теории ---
 function renderTheory(theory = []) {
-  const { theoryEl } = ensureAppShell();
+  const theoryEl = document.getElementById('theory-container');
   if (!theoryEl) return;
-
   if (!theory.length) {
-    theoryEl.innerHTML = '<div class="cnc-card">Раздел теории пока пуст.</div>';
+    theoryEl.innerHTML = '<div class="cnc-card">Раздел конспектов пока пуст.</div>';
     return;
   }
 
@@ -195,11 +225,11 @@ function renderTheory(theory = []) {
       (block) => `
       <article class="cnc-card">
         <h3>${escapeHtml(block.title || '')}</h3>
-        <ul>
+        <ul class="cnc-list">
           ${(block.items || [])
             .map(
               (item) =>
-                `<li><strong>${escapeHtml(item.term || '')}:</strong> ${escapeHtml(item.definition || '')}</li>`
+                `<li><code>${escapeHtml(item.term || '')}</code> — ${escapeHtml(item.definition || '')}</li>`
             )
             .join('')}
         </ul>
@@ -209,13 +239,11 @@ function renderTheory(theory = []) {
     .join('');
 }
 
-// --- Рендер задач + проверка ответа ---
 function renderTasks(tasks = []) {
-  const { tasksEl } = ensureAppShell();
+  const tasksEl = document.getElementById('panel-tasks');
   if (!tasksEl) return;
-
   if (!tasks.length) {
-    tasksEl.innerHTML = '<div class="cnc-card">Задачи пока не добавлены.</div>';
+    tasksEl.innerHTML = '<div class="cnc-card">Задачи для этого раздела скоро появятся.</div>';
     return;
   }
 
@@ -229,18 +257,18 @@ function renderTasks(tasks = []) {
       : '';
 
     const stepsList = Array.isArray(task.steps) && task.steps.length
-      ? `<details style="margin-top:10px;"><summary>Разбор по шагам</summary><ol>${task.steps
-          .map((s) => `<li>${escapeHtml(s)}</li>`)
+      ? `<details style="margin-top:10px;"><summary style="font-weight:800; cursor:pointer;">Показать разбор</summary><ol style="margin-top:6px; padding-left:20px;">${task.steps
+          .map((s) => `<li style="margin-bottom:4px; font-size:14px;">${escapeHtml(s)}</li>`)
           .join('')}</ol></details>`
       : '';
 
     const savedVal = userTaskAnswers[task.id] || '';
     card.innerHTML = `
       <h3>${escapeHtml(task.title || '')}</h3>
-      ${task.given ? `<p>${escapeHtml(task.given)}</p>` : ''}
+      ${task.given ? `<p style="font-size:14px; margin:0 0 8px;">${escapeHtml(task.given)}</p>` : ''}
       ${codeBlock}
       <div class="cnc-check-row">
-        <input type="text" class="cnc-input" placeholder="Введи команду или ответ (например: G01 Z0.0 F0.2)" value="${escapeHtml(savedVal)}">
+        <input type="text" class="cnc-input" placeholder="Введи кадр или ответ..." value="${escapeHtml(savedVal)}">
         <button type="button" class="cnc-btn">Проверить</button>
       </div>
       <div class="cnc-feedback"></div>
@@ -264,14 +292,14 @@ function renderTasks(tasks = []) {
       const normalized = val.replace(/\s+/g, ' ').toUpperCase();
       const matched = expectedList.length
         ? expectedList.some((exp) => normalized.includes(String(exp).replace(/\s+/g, ' ').toUpperCase()))
-        : /G0?1/.test(normalized) && !/G0?0\s+Z-/.test(normalized);
+        : /G0?1/.test(normalized);
 
       if (matched) {
         feedback.className = 'cnc-feedback ok';
-        feedback.textContent = 'Верно! Логика кадра соответствует задаче.';
+        feedback.textContent = 'Верно! Отличная работа.';
       } else {
         feedback.className = 'cnc-feedback err';
-        feedback.textContent = 'Проверь код: сверь команду перемещения (G00/G01), координаты и подачу.';
+        feedback.textContent = 'Не совсем — загляни в разбор ниже или проверь код.';
       }
     });
 
@@ -279,13 +307,11 @@ function renderTasks(tasks = []) {
   });
 }
 
-// --- Рендер тестов ---
 function renderTests(tests = []) {
-  const { testsEl } = ensureAppShell();
+  const testsEl = document.getElementById('panel-tests');
   if (!testsEl) return;
-
   if (!tests.length) {
-    testsEl.innerHTML = '<div class="cnc-card">Тестов пока нет.</div>';
+    testsEl.innerHTML = '<div class="cnc-card">Тестов для этого раздела пока нет.</div>';
     return;
   }
 
@@ -313,8 +339,8 @@ function renderTests(tests = []) {
         picked === undefined
           ? ''
           : picked === item.answer
-            ? '<span class="ok">Правильно</span>'
-            : '<span class="err">Неверно — правильный вариант подсвечен зелёным</span>'
+            ? '<span class="ok">Правильно!</span>'
+            : '<span class="err">Неверно — правильный ответ зелёный</span>'
       }</div>
     `;
 
@@ -329,13 +355,12 @@ function renderTests(tests = []) {
   });
 }
 
-// --- Загрузка реестра и курса ---
 async function initCoursesApp() {
-  const { switcherEl, theoryEl } = ensureAppShell();
+  buildShell();
+  switchTab('tests');
   try {
     const res = await fetch(toAppUrl('./courses/index.json'), { cache: 'no-store' });
     if (!res.ok) throw new Error(`courses/index.json: ${res.status}`);
-
     const index = await res.json();
     currentCourseList = Array.isArray(index.courses) ? index.courses : [];
     renderCourseSwitcher(currentCourseList);
@@ -346,20 +371,18 @@ async function initCoursesApp() {
     }
   } catch (err) {
     console.error('[initCoursesApp]', err);
-    if (switcherEl) switcherEl.textContent = 'Ошибка загрузки списка курсов';
-    if (theoryEl) {
-      theoryEl.innerHTML = `<div class="cnc-card">Не удалось загрузить <code>./courses/index.json</code>. Проверь путь и консоль (F12).</div>`;
-    }
+    document.getElementById('panel-tests').innerHTML =
+      '<div class="cnc-card">Ошибка загрузки <code>./courses/index.json</code>.</div>';
   }
 }
 
 async function loadCourse(dataPath) {
-  const { titleEl, theoryEl } = ensureAppShell();
   try {
     const res = await fetch(toAppUrl(dataPath), { cache: 'no-store' });
     if (!res.ok) throw new Error(`course load failed (${dataPath}): ${res.status}`);
-
     currentCourse = await res.json();
+
+    const titleEl = document.getElementById('course-title');
     if (titleEl && currentCourse.title) titleEl.textContent = currentCourse.title;
 
     renderCourseSwitcher(currentCourseList);
@@ -368,9 +391,8 @@ async function loadCourse(dataPath) {
     renderTests(currentCourse.tests || []);
   } catch (err) {
     console.error('[loadCourse]', err);
-    if (theoryEl) {
-      theoryEl.innerHTML = `<div class="cnc-card">Ошибка загрузки курса: <code>${escapeHtml(dataPath)}</code></div>`;
-    }
+    document.getElementById('theory-container').innerHTML =
+      `<div class="cnc-card">Не удалось загрузить файл: <code>${escapeHtml(dataPath)}</code></div>`;
   }
 }
 
