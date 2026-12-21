@@ -1,9 +1,15 @@
 let currentCourse = null;
 let currentCourseList = [];
 let activeTab = 'tests';
-let notesView = 'menu'; // 'menu' или 'detail'
+let notesView = 'systems'; // 'systems' | 'courses' | 'detail'
+let selectedSystem = 'fanuc'; // 'fanuc' | 'iso'
 const userTaskAnswers = {};
 const userTestAnswers = {};
+
+let systemsMeta = [
+  { id: 'fanuc', title: 'FANUC', subtitle: 'Стойки Fanuc', notes: [] },
+  { id: 'iso', title: 'ISO', subtitle: 'Стандарт ISO', notes: [] }
+];
 
 function resolveCoursePath(path) {
   if (!path) return './courses/index.json';
@@ -36,13 +42,11 @@ function highlightGcode(code = '') {
     .replace(/\b(T\d+)\b/g, '<span class="gcode-tool">$1</span>');
 }
 
-// --- Встроенные векторные схемы (SVG) для конспектов ---
 function getDiagramSvg(name) {
   const diagrams = {
     'g90-g91': `
       <svg viewBox="0 0 340 155" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
         <rect x="2" y="2" width="336" height="151" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
-        <!-- G90 -->
         <text x="85" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G90 (Абсолютные)</text>
         <line x1="25" y1="125" x2="150" y2="125" stroke="var(--muted)" stroke-width="1.5"/>
         <line x1="25" y1="125" x2="25" y2="35" stroke="var(--muted)" stroke-width="1.5"/>
@@ -54,12 +58,8 @@ function getDiagramSvg(name) {
         <text x="120" y="53" font-size="9" font-weight="700" fill="var(--ink)">P2</text>
         <line x1="25" y1="125" x2="68" y2="101" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 2"/>
         <line x1="25" y1="125" x2="122" y2="62" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 2"/>
-        <text x="85" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">Все точки отсчитываются от 0</text>
-
-        <!-- Разделитель -->
+        <text x="85" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">Все точки от 0</text>
         <line x1="170" y1="18" x2="170" y2="138" stroke="var(--border)" stroke-width="1.5"/>
-
-        <!-- G91 -->
         <text x="255" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G91 (Приращения)</text>
         <line x1="195" y1="125" x2="320" y2="125" stroke="var(--muted)" stroke-width="1.5"/>
         <line x1="195" y1="125" x2="195" y2="35" stroke="var(--muted)" stroke-width="1.5"/>
@@ -71,43 +71,33 @@ function getDiagramSvg(name) {
         <text x="290" y="53" font-size="9" font-weight="700" fill="var(--ink)">P2</text>
         <line x1="195" y1="125" x2="237" y2="101" stroke="var(--blue)" stroke-width="2"/>
         <line x1="240" y1="100" x2="292" y2="62" stroke="var(--green)" stroke-width="2"/>
-        <text x="255" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">Каждая точка от предыдущей</text>
+        <text x="255" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">От прошлой точки</text>
       </svg>
     `,
     'g00-g03': `
       <svg viewBox="0 0 340 130" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
         <rect x="2" y="2" width="336" height="126" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
-        <!-- G00 -->
         <line x1="24" y1="42" x2="115" y2="42" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 4"/>
-        <text x="128" y="46" font-size="11" font-weight="800" fill="#ef4444">G00 — Холостой ход (быстро)</text>
-        <!-- G01 -->
+        <text x="128" y="46" font-size="11" font-weight="800" fill="#ef4444">G00 — Холостой ход</text>
         <line x1="24" y1="74" x2="115" y2="74" stroke="var(--green)" stroke-width="3"/>
         <text x="128" y="78" font-size="11" font-weight="800" fill="var(--green)">G01 — Резание по прямой (F)</text>
-        <!-- G02/G03 -->
         <path d="M 24 110 A 45 25 0 0 1 115 110" fill="none" stroke="var(--blue)" stroke-width="3"/>
-        <text x="128" y="110" font-size="11" font-weight="800" fill="var(--blue)">G02 / G03 — Дуга (по / против ЧС)</text>
+        <text x="128" y="110" font-size="11" font-weight="800" fill="var(--blue)">G02 / G03 — Дуга</text>
       </svg>
     `,
     'turning-xz': `
       <svg viewBox="0 0 340 140" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
         <rect x="2" y="2" width="336" height="136" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
-        <!-- Патрон -->
         <rect x="24" y="34" width="32" height="72" rx="4" fill="#64748b"/>
-        <!-- Заготовка -->
         <rect x="56" y="46" width="145" height="48" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
-        <!-- Осевая линия -->
         <line x1="16" y1="70" x2="295" y2="70" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="8 4 2 4"/>
-        <!-- Ноль детали -->
         <circle cx="201" cy="70" r="5" fill="#ef4444"/>
         <text x="208" y="84" font-size="10" font-weight="900" fill="#ef4444">Z0 X0</text>
-        <!-- Ось Z -->
         <line x1="201" y1="70" x2="280" y2="70" stroke="var(--blue)" stroke-width="2.5"/>
         <text x="268" y="61" font-size="11" font-weight="900" fill="var(--blue)">+Z</text>
-        <text x="140" y="63" font-size="10" font-weight="800" fill="var(--blue)">← −Z (в деталь)</text>
-        <!-- Ось X -->
+        <text x="130" y="63" font-size="10" font-weight="800" fill="var(--blue)">← −Z</text>
         <line x1="201" y1="70" x2="201" y2="18" stroke="var(--green)" stroke-width="2.5"/>
-        <text x="208" y="26" font-size="11" font-weight="900" fill="var(--green)">+X (Ø диаметр)</text>
-        <text x="170" y="128" text-anchor="middle" font-size="10" fill="var(--muted)">Обычно Z0 ставят на правом торце детали</text>
+        <text x="208" y="26" font-size="11" font-weight="900" fill="var(--green)">+X (Ø)</text>
       </svg>
     `
   };
@@ -123,44 +113,36 @@ function injectAppStyles() {
     .cnc-header h1 { margin:0; font-size:22px; font-weight:900; color:var(--ink); }
     .cnc-subtitle { font-size:13px; color:var(--muted); font-weight:700; }
     .cnc-panel.is-hidden { display:none; }
-
-    /* Вертикальное меню разделов в Конспектах */
     .cnc-menu-list { display:flex; flex-direction:column; gap:10px; }
     .cnc-menu-card {
       width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
       padding:16px; border-radius:18px; border:1.5px solid var(--border);
       background:var(--surface); color:var(--ink); text-align:left; cursor:pointer;
-      box-shadow:0 4px 12px rgba(0,0,0,0.04); transition: transform 0.12s ease;
+      box-shadow:0 4px 12px rgba(0,0,0,0.04); transition:transform 0.12s ease;
     }
-    .cnc-menu-card:active { transform: scale(0.98); }
+    .cnc-menu-card:active { transform:scale(0.98); }
     .cnc-menu-title { font-size:16px; font-weight:900; margin-bottom:3px; }
     .cnc-menu-sub { font-size:12px; color:var(--muted); font-weight:600; line-height:1.35; }
     .cnc-menu-arrow { font-size:18px; font-weight:900; color:var(--purple); flex-shrink:0; }
-
     .cnc-back-btn {
       display:inline-flex; align-items:center; gap:6px; margin-bottom:12px;
       padding:9px 14px; border-radius:12px; border:1.5px solid var(--border);
-      background:var(--surface); color:var(--ink); font-weight:800; font-size:14px;
-      cursor:pointer;
+      background:var(--surface); color:var(--ink); font-weight:800; font-size:14px; cursor:pointer;
     }
-
     .cnc-card {
       border:1.5px solid var(--border); border-radius:18px; padding:16px;
       margin-bottom:14px; background:var(--surface); color:var(--ink);
-      box-shadow:0 4px 12px rgba(0,0,0,0.04);
     }
     .cnc-card h3 { margin:0 0 10px; font-size:17px; font-weight:900; }
     .cnc-list { margin:0; padding-left:18px; line-height:1.5; }
     .cnc-list li { margin-bottom:8px; font-size:14px; }
     .cnc-list code {
       font-family:ui-monospace,Consolas,monospace; font-weight:800;
-      color:var(--purple); background:var(--surface-soft);
-      padding:2px 6px; border-radius:6px;
+      color:var(--purple); background:var(--surface-soft); padding:2px 6px; border-radius:6px;
     }
     .cnc-code {
-      margin:10px 0; padding:12px; border-radius:12px;
-      background:#0f172a; color:#e2e8f0; overflow-x:auto;
-      font-family:ui-monospace,Consolas,monospace; font-size:14px; line-height:1.5;
+      margin:10px 0; padding:12px; border-radius:12px; background:#0f172a; color:#e2e8f0;
+      overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:14px; line-height:1.5;
     }
     .gcode-g { color:#38bdf8; font-weight:700; }
     .gcode-m { color:#f472b6; font-weight:700; }
@@ -172,13 +154,11 @@ function injectAppStyles() {
     .cnc-check-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
     .cnc-input {
       flex:1; min-width:180px; padding:10px 12px; border-radius:12px;
-      border:1.5px solid var(--border); background:var(--surface-soft);
-      color:var(--ink); font:inherit; font-weight:700;
+      border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink); font:inherit; font-weight:700;
     }
     .cnc-btn {
-      padding:10px 16px; border-radius:12px; border:0;
-      background:var(--green); color:#fff; font-weight:900;
-      cursor:pointer; box-shadow:0 3px 0 var(--green-dark);
+      padding:10px 16px; border-radius:12px; border:0; background:var(--green); color:#fff;
+      font-weight:900; cursor:pointer; box-shadow:0 3px 0 var(--green-dark);
     }
     .cnc-feedback { margin-top:8px; font-size:13px; font-weight:800; }
     .cnc-feedback.ok, .cnc-feedback .ok { color:var(--green); }
@@ -186,8 +166,8 @@ function injectAppStyles() {
     .cnc-options { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
     .cnc-option {
       text-align:left; padding:12px 14px; border-radius:12px;
-      border:1.5px solid var(--border); background:var(--surface-soft);
-      color:var(--ink); font-weight:700; font-size:14px; cursor:pointer;
+      border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink);
+      font-weight:700; font-size:14px; cursor:pointer;
     }
     .cnc-option.is-correct { border-color:var(--green); background:rgba(72,184,75,0.16); }
     .cnc-option.is-wrong { border-color:var(--red); background:rgba(255,75,75,0.16); }
@@ -214,9 +194,14 @@ function buildShell() {
     <section id="panel-tests" class="cnc-panel"></section>
     <section id="panel-tasks" class="cnc-panel is-hidden"></section>
     <section id="panel-notes" class="cnc-panel is-hidden">
-      <div id="notes-menu-view"></div>
+      <div id="notes-systems-view"></div>
+      <div id="notes-courses-view" class="is-hidden">
+        <button type="button" class="cnc-back-btn" id="btnBackToSystems">← К выбору стойки</button>
+        <div id="notes-system-notes"></div>
+        <div id="notes-courses-list"></div>
+      </div>
       <div id="notes-detail-view" class="is-hidden">
-        <button type="button" class="cnc-back-btn" id="btnBackToMenu">← К списку разделов</button>
+        <button type="button" class="cnc-back-btn" id="btnBackToCourses">← К конспектам стойки</button>
         <div id="theory-container"></div>
       </div>
     </section>
@@ -233,16 +218,15 @@ function buildShell() {
         <ul class="about-list">
           <li>Раздел <span>G-код и M-коды</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
-          <li>База стойки <span>Fanuc / ISO</span></li>
-          <li>Версия <span>1.2</span></li>
+          <li>Стойки <span>FANUC / ISO</span></li>
+          <li>Версия <span>1.4</span></li>
         </ul>
       </div>
     </section>
   `;
 
-  document.getElementById('btnBackToMenu')?.addEventListener('click', () => {
-    showNotesMenu();
-  });
+  document.getElementById('btnBackToSystems')?.addEventListener('click', () => renderNotesSystems());
+  document.getElementById('btnBackToCourses')?.addEventListener('click', () => renderNotesCourses(selectedSystem));
 
   initTheme();
   bindBottomDock();
@@ -261,24 +245,116 @@ function initTheme() {
   document.getElementById('btnDarkTheme')?.addEventListener('click', () => apply('dark'));
 }
 
-function showNotesMenu() {
-  notesView = 'menu';
-  document.getElementById('notes-menu-view')?.classList.remove('is-hidden');
-  document.getElementById('notes-detail-view')?.classList.add('is-hidden');
+function setNotesView(view) {
+  notesView = view;
+  document.getElementById('notes-systems-view')?.classList.toggle('is-hidden', view !== 'systems');
+  document.getElementById('notes-courses-view')?.classList.toggle('is-hidden', view !== 'courses');
+  document.getElementById('notes-detail-view')?.classList.toggle('is-hidden', view !== 'detail');
+
   const titleEl = document.getElementById('course-title');
   const subEl = document.getElementById('tab-subtitle');
-  if (titleEl) titleEl.textContent = 'Конспекты';
-  if (subEl) subEl.textContent = 'Выбери раздел для изучения';
+  if (view === 'systems') {
+    if (titleEl) titleEl.textContent = 'Конспекты';
+    if (subEl) subEl.textContent = 'Сначала выбери стойку: FANUC или ISO';
+  } else if (view === 'courses') {
+    const sys = systemsMeta.find((s) => s.id === selectedSystem);
+    if (titleEl) titleEl.textContent = sys ? sys.title : 'Конспекты';
+    if (subEl) subEl.textContent = 'Особенности стойки и список конспектов';
+  } else if (view === 'detail') {
+    if (titleEl && currentCourse?.title) titleEl.textContent = currentCourse.title;
+    if (subEl) subEl.textContent = 'Справочник и схемы';
+  }
 }
 
-function showNotesDetail() {
-  notesView = 'detail';
-  document.getElementById('notes-menu-view')?.classList.add('is-hidden');
-  document.getElementById('notes-detail-view')?.classList.remove('is-hidden');
-  const titleEl = document.getElementById('course-title');
-  const subEl = document.getElementById('tab-subtitle');
-  if (titleEl && currentCourse?.title) titleEl.textContent = currentCourse.title;
-  if (subEl) subEl.textContent = 'Справочник и схемы';
+function renderNotesSystems() {
+  setNotesView('systems');
+  const el = document.getElementById('notes-systems-view');
+  if (!el) return;
+  el.innerHTML = '<div class="cnc-menu-list"></div>';
+  const list = el.firstElementChild;
+
+  systemsMeta.forEach((sys) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cnc-menu-card';
+    btn.innerHTML = `
+      <div>
+        <div class="cnc-menu-title">${escapeHtml(sys.title)}</div>
+        <div class="cnc-menu-sub">${escapeHtml(sys.subtitle)}</div>
+      </div>
+      <div class="cnc-menu-arrow">→</div>
+    `;
+    btn.addEventListener('click', () => {
+      selectedSystem = sys.id;
+      renderNotesCourses(sys.id);
+    });
+    list.appendChild(btn);
+  });
+}
+
+function renderSystemNotesCards(systemId) {
+  const container = document.getElementById('notes-system-notes');
+  if (!container) return;
+  const sys = systemsMeta.find((s) => s.id === systemId);
+  const notes = Array.isArray(sys?.notes) ? sys.notes : [];
+
+  if (!notes.length) {
+    container.innerHTML = '';
+    return;
+  }
+
+  container.innerHTML = notes
+    .map(
+      (block) => `
+      <article class="cnc-card">
+        <h3>${escapeHtml(block.title || '')}</h3>
+        <ul class="cnc-list">
+          ${(block.items || [])
+            .map((item) => `<li><code>${escapeHtml(item.term || '')}</code> — ${escapeHtml(item.definition || '')}</li>`)
+            .join('')}
+        </ul>
+      </article>
+    `
+    )
+    .join('');
+}
+
+function renderNotesCourses(systemId) {
+  selectedSystem = systemId;
+  setNotesView('courses');
+  renderSystemNotesCards(systemId);
+
+  const listEl = document.getElementById('notes-courses-list');
+  if (!listEl) return;
+
+  const filtered = currentCourseList.filter((c) => (c.system || 'fanuc') === systemId);
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="cnc-card">Для этой стойки конспектов пока нет.</div>';
+    return;
+  }
+
+  listEl.innerHTML = '<div class="cnc-menu-list"></div>';
+  const list = listEl.firstElementChild;
+
+  filtered.forEach((course) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cnc-menu-card';
+    btn.innerHTML = `
+      <div>
+        <div class="cnc-menu-title">${escapeHtml(course.title || course.id)}</div>
+        <div class="cnc-menu-sub">${escapeHtml(course.subtitle || 'Открыть конспект')}</div>
+      </div>
+      <div class="cnc-menu-arrow">→</div>
+    `;
+    btn.addEventListener('click', async () => {
+      if (course.dataPath) {
+        await loadCourse(course.dataPath);
+        setNotesView('detail');
+      }
+    });
+    list.appendChild(btn);
+  });
 }
 
 function switchTab(tab) {
@@ -297,8 +373,7 @@ function switchTab(tab) {
     if (titleEl) titleEl.textContent = currentCourse?.title || 'Задачи';
     if (subEl) subEl.textContent = 'Практические задачи и разбор кадров';
   } else if (tab === 'notes') {
-    if (notesView === 'menu') showNotesMenu();
-    else showNotesDetail();
+    setNotesView(notesView);
   } else if (tab === 'settings') {
     if (titleEl) titleEl.textContent = 'Настройки';
     if (subEl) subEl.textContent = 'Параметры и информация';
@@ -324,38 +399,10 @@ function bindBottomDock() {
   btnTests?.addEventListener('click', () => switchTab('tests'));
   btnTasks?.addEventListener('click', () => switchTab('tasks'));
   btnNotes?.addEventListener('click', () => {
-    showNotesMenu();
+    renderNotesSystems();
     switchTab('notes');
   });
   btnSettings?.addEventListener('click', () => switchTab('settings'));
-}
-
-function renderNotesMenu(courses) {
-  const menuEl = document.getElementById('notes-menu-view');
-  if (!menuEl) return;
-
-  menuEl.innerHTML = `<div class="cnc-menu-list"></div>`;
-  const list = menuEl.querySelector('.cnc-menu-list');
-
-  courses.forEach((course) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'cnc-menu-card';
-    btn.innerHTML = `
-      <div>
-        <div class="cnc-menu-title">${escapeHtml(course.title || course.id)}</div>
-        <div class="cnc-menu-sub">${escapeHtml(course.subtitle || 'Открыть конспект и схемы')}</div>
-      </div>
-      <div class="cnc-menu-arrow">→</div>
-    `;
-    btn.addEventListener('click', async () => {
-      if (course.dataPath) {
-        await loadCourse(course.dataPath);
-        showNotesDetail();
-      }
-    });
-    list.appendChild(btn);
-  });
 }
 
 function renderTheory(theory = []) {
@@ -374,10 +421,7 @@ function renderTheory(theory = []) {
         ${block.diagram ? getDiagramSvg(block.diagram) : ''}
         <ul class="cnc-list">
           ${(block.items || [])
-            .map(
-              (item) =>
-                `<li><code>${escapeHtml(item.term || '')}</code> — ${escapeHtml(item.definition || '')}</li>`
-            )
+            .map((item) => `<li><code>${escapeHtml(item.term || '')}</code> — ${escapeHtml(item.definition || '')}</li>`)
             .join('')}
         </ul>
       </article>
@@ -434,20 +478,16 @@ function renderTasks(tasks = []) {
         feedback.textContent = 'Напиши ответ перед проверкой.';
         return;
       }
-
       const expectedList = Array.isArray(task.expected) ? task.expected : [];
       const normalized = val.replace(/\s+/g, ' ').toUpperCase();
       const matched = expectedList.length
         ? expectedList.some((exp) => normalized.includes(String(exp).replace(/\s+/g, ' ').toUpperCase()))
         : /G0?1/.test(normalized);
 
-      if (matched) {
-        feedback.className = 'cnc-feedback ok';
-        feedback.textContent = 'Верно! Отличная работа.';
-      } else {
-        feedback.className = 'cnc-feedback err';
-        feedback.textContent = 'Не совсем — загляни в разбор ниже или проверь код.';
-      }
+      feedback.className = matched ? 'cnc-feedback ok' : 'cnc-feedback err';
+      feedback.textContent = matched
+        ? 'Верно! Отличная работа.'
+        : 'Не совсем — загляни в разбор ниже или проверь код.';
     });
 
     tasksEl.appendChild(card);
@@ -502,15 +542,47 @@ function renderTests(tests = []) {
   });
 }
 
+async function loadSystemFiles(systemFiles = {}) {
+  const entries = [
+    ['fanuc', systemFiles.fanuc || './courses/systems-fanuc.json'],
+    ['iso', systemFiles.iso || './courses/systems-iso.json']
+  ];
+
+  const loaded = await Promise.all(
+    entries.map(async ([id, filePath]) => {
+      try {
+        const res = await fetch(toAppUrl(filePath), { cache: 'no-store' });
+        if (!res.ok) throw new Error(`${filePath}: ${res.status}`);
+        const data = await res.json();
+        return {
+          id: data.id || id,
+          title: data.title || id.toUpperCase(),
+          subtitle: data.subtitle || '',
+          notes: Array.isArray(data.notes) ? data.notes : []
+        };
+      } catch (err) {
+        console.warn('[loadSystemFiles]', err);
+        return { id, title: id.toUpperCase(), subtitle: '', notes: [] };
+      }
+    })
+  );
+
+  systemsMeta = loaded;
+}
+
 async function initCoursesApp() {
   buildShell();
+  renderNotesSystems();
   switchTab('tests');
   try {
     const res = await fetch(toAppUrl('./courses/index.json'), { cache: 'no-store' });
     if (!res.ok) throw new Error(`courses/index.json: ${res.status}`);
     const index = await res.json();
+
+    await loadSystemFiles(index.systemFiles);
+    renderNotesSystems();
+
     currentCourseList = Array.isArray(index.courses) ? index.courses : [];
-    renderNotesMenu(currentCourseList);
 
     const activeCourse = currentCourseList.find((c) => c.status === 'ready') || currentCourseList[0];
     if (activeCourse?.dataPath) {
