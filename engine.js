@@ -133,6 +133,8 @@ function injectAppStyles() {
       border:1.5px solid var(--border); border-radius:18px; padding:16px;
       margin-bottom:14px; background:var(--surface); color:var(--ink);
     }
+    .cnc-card.is-solved { border-color: var(--green); }
+    .cnc-card.is-failed { border-color: var(--red); }
     .cnc-card h3 { margin:0 0 10px; font-size:17px; font-weight:900; }
     .cnc-list { margin:0; padding-left:18px; line-height:1.5; }
     .cnc-list li { margin-bottom:8px; font-size:14px; }
@@ -219,7 +221,7 @@ function buildShell() {
           <li>Раздел <span>G-код и M-коды</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>1.5</span></li>
+          <li>Версия <span>1.6</span></li>
         </ul>
       </div>
     </section>
@@ -428,20 +430,64 @@ function renderTheory(theory = []) {
     .join('');
 }
 
-function checkTaskAnswer(task, rawInput) {
-  const normalized = rawInput.trim().replace(/\s+/g, ' ').toUpperCase();
+function normalizeGcodeLine(str = '') {
+  return String(str)
+    .toUpperCase()
+    .replace(/[;(].*$/, '')
+    .replace(/\b0+(\d)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
-  // Строгая проверка: все шаблоны из expectedAll должны совпасть
-  if (Array.isArray(task.expectedAll) && task.expectedAll.length) {
-    return task.expectedAll.every((pattern) => new RegExp(pattern, 'i').test(normalized));
+function matchesToken(line, token) {
+  const clean = normalizeGcodeLine(token);
+  if (!clean) return false;
+
+  if (/^[A-Z]-?\d+(?:\.\d+)?$/.test(clean)) {
+    const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^A-Z0-9.])${escaped}(?=$|[^0-9.])`).test(line);
   }
 
-  // Обычная проверка: хотя бы один вариант из expected
-  if (Array.isArray(task.expected) && task.expected.length) {
-    return task.expected.some((exp) => normalized.includes(String(exp).replace(/\s+/g, ' ').toUpperCase()));
+  if (/^[GMT]\d+$/.test(clean)) {
+    return new RegExp(`(^|[^A-Z0-9])${clean}(?=$|[^0-9.])`).test(line);
   }
 
-  return /G0?1/.test(normalized);
+  return line.includes(clean);
+}
+
+function evaluateTask(task, rawInput) {
+  const line = normalizeGcodeLine(rawInput);
+  if (!line) {
+    return { ok: false, message: 'Напиши ответ перед проверкой.' };
+  }
+
+  const hasAll = Array.isArray(task.expectedAll) && task.expectedAll.length > 0;
+  const hasAny = Array.isArray(task.expected) && task.expected.length > 0;
+
+  if (hasAll) {
+    const allMatched = task.expectedAll.every((pattern) => {
+      try {
+        const isRegex = /[\\^$.*+?()[\]{}|]/.test(pattern);
+        if (isRegex) return new RegExp(pattern, 'i').test(line);
+        return matchesToken(line, pattern);
+      } catch {
+        return matchesToken(line, pattern);
+      }
+    });
+
+    return allMatched
+      ? { ok: true, message: 'Верно! Все условия кадра выполнены.' }
+      : { ok: false, message: 'Неверно — проверь обязательные команды и точные значения координат.' };
+  }
+
+  if (hasAny) {
+    const matched = task.expected.some((exp) => matchesToken(line, exp));
+    return matched
+      ? { ok: true, message: 'Верно! Отличная работа.' }
+      : { ok: false, message: 'Неверно — сверь команду и числовые значения с условием.' };
+  }
+
+  return { ok: false, message: 'Для этой задачи ещё не задан эталон проверки в JSON.' };
 }
 
 function renderTasks(tasks = []) {
@@ -487,16 +533,11 @@ function renderTasks(tasks = []) {
     btn.addEventListener('click', () => {
       const val = input.value.trim();
       userTaskAnswers[task.id] = val;
-      if (!val) {
-        feedback.className = 'cnc-feedback err';
-        feedback.textContent = 'Напиши ответ перед проверкой.';
-        return;
-      }
-      const matched = checkTaskAnswer(task, val);
-      feedback.className = matched ? 'cnc-feedback ok' : 'cnc-feedback err';
-      feedback.textContent = matched
-        ? 'Верно! Отличная работа.'
-        : 'Не совсем — проверь команду и точное значение координаты.';
+      const result = evaluateTask(task, val);
+      card.classList.toggle('is-solved', result.ok);
+      card.classList.toggle('is-failed', !result.ok && Boolean(val));
+      feedback.className = result.ok ? 'cnc-feedback ok' : 'cnc-feedback err';
+      feedback.textContent = result.message;
     });
 
     tasksEl.appendChild(card);
