@@ -1,6 +1,7 @@
 let currentCourse = null;
 let currentCourseList = [];
-let activeTab = 'tests'; // По умолчанию открываются Тесты
+let activeTab = 'tests';
+let notesView = 'menu'; // 'menu' или 'detail'
 const userTaskAnswers = {};
 const userTestAnswers = {};
 
@@ -35,26 +36,114 @@ function highlightGcode(code = '') {
     .replace(/\b(T\d+)\b/g, '<span class="gcode-tool">$1</span>');
 }
 
+// --- Встроенные векторные схемы (SVG) для конспектов ---
+function getDiagramSvg(name) {
+  const diagrams = {
+    'g90-g91': `
+      <svg viewBox="0 0 340 155" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="336" height="151" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <!-- G90 -->
+        <text x="85" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G90 (Абсолютные)</text>
+        <line x1="25" y1="125" x2="150" y2="125" stroke="var(--muted)" stroke-width="1.5"/>
+        <line x1="25" y1="125" x2="25" y2="35" stroke="var(--muted)" stroke-width="1.5"/>
+        <circle cx="25" cy="125" r="4" fill="#ef4444"/>
+        <text x="19" y="140" font-size="9" font-weight="800" fill="#ef4444">0</text>
+        <circle cx="70" cy="100" r="4" fill="var(--blue)"/>
+        <text x="64" y="114" font-size="9" font-weight="700" fill="var(--ink)">P1</text>
+        <circle cx="125" cy="60" r="4" fill="var(--green)"/>
+        <text x="120" y="53" font-size="9" font-weight="700" fill="var(--ink)">P2</text>
+        <line x1="25" y1="125" x2="68" y2="101" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 2"/>
+        <line x1="25" y1="125" x2="122" y2="62" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 2"/>
+        <text x="85" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">Все точки отсчитываются от 0</text>
+
+        <!-- Разделитель -->
+        <line x1="170" y1="18" x2="170" y2="138" stroke="var(--border)" stroke-width="1.5"/>
+
+        <!-- G91 -->
+        <text x="255" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G91 (Приращения)</text>
+        <line x1="195" y1="125" x2="320" y2="125" stroke="var(--muted)" stroke-width="1.5"/>
+        <line x1="195" y1="125" x2="195" y2="35" stroke="var(--muted)" stroke-width="1.5"/>
+        <circle cx="195" cy="125" r="4" fill="#ef4444"/>
+        <text x="189" y="140" font-size="9" font-weight="800" fill="#ef4444">0</text>
+        <circle cx="240" cy="100" r="4" fill="var(--blue)"/>
+        <text x="234" y="114" font-size="9" font-weight="700" fill="var(--ink)">P1</text>
+        <circle cx="295" cy="60" r="4" fill="var(--green)"/>
+        <text x="290" y="53" font-size="9" font-weight="700" fill="var(--ink)">P2</text>
+        <line x1="195" y1="125" x2="237" y2="101" stroke="var(--blue)" stroke-width="2"/>
+        <line x1="240" y1="100" x2="292" y2="62" stroke="var(--green)" stroke-width="2"/>
+        <text x="255" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">Каждая точка от предыдущей</text>
+      </svg>
+    `,
+    'g00-g03': `
+      <svg viewBox="0 0 340 130" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="336" height="126" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <!-- G00 -->
+        <line x1="24" y1="42" x2="115" y2="42" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <text x="128" y="46" font-size="11" font-weight="800" fill="#ef4444">G00 — Холостой ход (быстро)</text>
+        <!-- G01 -->
+        <line x1="24" y1="74" x2="115" y2="74" stroke="var(--green)" stroke-width="3"/>
+        <text x="128" y="78" font-size="11" font-weight="800" fill="var(--green)">G01 — Резание по прямой (F)</text>
+        <!-- G02/G03 -->
+        <path d="M 24 110 A 45 25 0 0 1 115 110" fill="none" stroke="var(--blue)" stroke-width="3"/>
+        <text x="128" y="110" font-size="11" font-weight="800" fill="var(--blue)">G02 / G03 — Дуга (по / против ЧС)</text>
+      </svg>
+    `,
+    'turning-xz': `
+      <svg viewBox="0 0 340 140" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="336" height="136" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <!-- Патрон -->
+        <rect x="24" y="34" width="32" height="72" rx="4" fill="#64748b"/>
+        <!-- Заготовка -->
+        <rect x="56" y="46" width="145" height="48" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+        <!-- Осевая линия -->
+        <line x1="16" y1="70" x2="295" y2="70" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="8 4 2 4"/>
+        <!-- Ноль детали -->
+        <circle cx="201" cy="70" r="5" fill="#ef4444"/>
+        <text x="208" y="84" font-size="10" font-weight="900" fill="#ef4444">Z0 X0</text>
+        <!-- Ось Z -->
+        <line x1="201" y1="70" x2="280" y2="70" stroke="var(--blue)" stroke-width="2.5"/>
+        <text x="268" y="61" font-size="11" font-weight="900" fill="var(--blue)">+Z</text>
+        <text x="140" y="63" font-size="10" font-weight="800" fill="var(--blue)">← −Z (в деталь)</text>
+        <!-- Ось X -->
+        <line x1="201" y1="70" x2="201" y2="18" stroke="var(--green)" stroke-width="2.5"/>
+        <text x="208" y="26" font-size="11" font-weight="900" fill="var(--green)">+X (Ø диаметр)</text>
+        <text x="170" y="128" text-anchor="middle" font-size="10" fill="var(--muted)">Обычно Z0 ставят на правом торце детали</text>
+      </svg>
+    `
+  };
+  return diagrams[name] || '';
+}
+
 function injectAppStyles() {
   if (document.getElementById('cnc-app-styles')) return;
   const style = document.createElement('style');
   style.id = 'cnc-app-styles';
   style.textContent = `
-    .cnc-header { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .cnc-header { display:flex; flex-direction:column; gap:4px; margin-bottom:14px; }
     .cnc-header h1 { margin:0; font-size:22px; font-weight:900; color:var(--ink); }
     .cnc-subtitle { font-size:13px; color:var(--muted); font-weight:700; }
     .cnc-panel.is-hidden { display:none; }
-    .cnc-switcher { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-    .cnc-course-btn {
-      flex:1; min-width:140px; padding:10px 14px; border-radius:14px;
-      border:1.5px solid var(--border); background:var(--surface);
-      color:var(--ink); font-weight:800; font-size:14px; cursor:pointer;
-      transition: all 0.15s ease;
+
+    /* Вертикальное меню разделов в Конспектах */
+    .cnc-menu-list { display:flex; flex-direction:column; gap:10px; }
+    .cnc-menu-card {
+      width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:16px; border-radius:18px; border:1.5px solid var(--border);
+      background:var(--surface); color:var(--ink); text-align:left; cursor:pointer;
+      box-shadow:0 4px 12px rgba(0,0,0,0.04); transition: transform 0.12s ease;
     }
-    .cnc-course-btn.is-active {
-      background:var(--purple); border-color:var(--purple-dark); color:#fff;
-      box-shadow:0 3px 0 var(--purple-dark);
+    .cnc-menu-card:active { transform: scale(0.98); }
+    .cnc-menu-title { font-size:16px; font-weight:900; margin-bottom:3px; }
+    .cnc-menu-sub { font-size:12px; color:var(--muted); font-weight:600; line-height:1.35; }
+    .cnc-menu-arrow { font-size:18px; font-weight:900; color:var(--purple); flex-shrink:0; }
+
+    .cnc-back-btn {
+      display:inline-flex; align-items:center; gap:6px; margin-bottom:12px;
+      padding:9px 14px; border-radius:12px; border:1.5px solid var(--border);
+      background:var(--surface); color:var(--ink); font-weight:800; font-size:14px;
+      cursor:pointer;
     }
+
     .cnc-card {
       border:1.5px solid var(--border); border-radius:18px; padding:16px;
       margin-bottom:14px; background:var(--surface); color:var(--ink);
@@ -102,6 +191,12 @@ function injectAppStyles() {
     }
     .cnc-option.is-correct { border-color:var(--green); background:rgba(72,184,75,0.16); }
     .cnc-option.is-wrong { border-color:var(--red); background:rgba(255,75,75,0.16); }
+    .about-list { display:flex; flex-direction:column; gap:8px; margin:0; padding:0; list-style:none; }
+    .about-list li {
+      padding:10px 12px; border-radius:12px; background:var(--surface-soft);
+      font-size:14px; font-weight:700; display:flex; justify-content:space-between; gap:8px;
+    }
+    .about-list span { color:var(--muted); font-weight:600; }
   `;
   document.head.appendChild(style);
 }
@@ -119,8 +214,11 @@ function buildShell() {
     <section id="panel-tests" class="cnc-panel"></section>
     <section id="panel-tasks" class="cnc-panel is-hidden"></section>
     <section id="panel-notes" class="cnc-panel is-hidden">
-      <div id="course-switcher" class="cnc-switcher"></div>
-      <div id="theory-container"></div>
+      <div id="notes-menu-view"></div>
+      <div id="notes-detail-view" class="is-hidden">
+        <button type="button" class="cnc-back-btn" id="btnBackToMenu">← К списку разделов</button>
+        <div id="theory-container"></div>
+      </div>
     </section>
     <section id="panel-settings" class="cnc-panel is-hidden">
       <div class="cnc-card">
@@ -132,10 +230,19 @@ function buildShell() {
       </div>
       <div class="cnc-card">
         <h3>О приложении</h3>
-        <p style="margin:0; font-size:14px; color:var(--muted);">Тренажёр G-кода, M-кодов и наладки ЧПУ (база Fanuc / ISO).</p>
+        <ul class="about-list">
+          <li>Раздел <span>G-код и M-коды</span></li>
+          <li>Оборудование <span>Наладка станков ЧПУ</span></li>
+          <li>База стойки <span>Fanuc / ISO</span></li>
+          <li>Версия <span>1.2</span></li>
+        </ul>
       </div>
     </section>
   `;
+
+  document.getElementById('btnBackToMenu')?.addEventListener('click', () => {
+    showNotesMenu();
+  });
 
   initTheme();
   bindBottomDock();
@@ -154,20 +261,48 @@ function initTheme() {
   document.getElementById('btnDarkTheme')?.addEventListener('click', () => apply('dark'));
 }
 
+function showNotesMenu() {
+  notesView = 'menu';
+  document.getElementById('notes-menu-view')?.classList.remove('is-hidden');
+  document.getElementById('notes-detail-view')?.classList.add('is-hidden');
+  const titleEl = document.getElementById('course-title');
+  const subEl = document.getElementById('tab-subtitle');
+  if (titleEl) titleEl.textContent = 'Конспекты';
+  if (subEl) subEl.textContent = 'Выбери раздел для изучения';
+}
+
+function showNotesDetail() {
+  notesView = 'detail';
+  document.getElementById('notes-menu-view')?.classList.add('is-hidden');
+  document.getElementById('notes-detail-view')?.classList.remove('is-hidden');
+  const titleEl = document.getElementById('course-title');
+  const subEl = document.getElementById('tab-subtitle');
+  if (titleEl && currentCourse?.title) titleEl.textContent = currentCourse.title;
+  if (subEl) subEl.textContent = 'Справочник и схемы';
+}
+
 function switchTab(tab) {
   activeTab = tab;
-  const subtitles = {
-    tests: 'Тесты и самопроверка',
-    tasks: 'Практические задачи и разбор кадров',
-    notes: 'Полный справочник и конспекты',
-    settings: 'Настройки приложения'
-  };
+  const titleEl = document.getElementById('course-title');
   const subEl = document.getElementById('tab-subtitle');
-  if (subEl) subEl.textContent = subtitles[tab] || '';
 
   ['tests', 'tasks', 'notes', 'settings'].forEach((name) => {
     document.getElementById(`panel-${name}`)?.classList.toggle('is-hidden', name !== tab);
   });
+
+  if (tab === 'tests') {
+    if (titleEl) titleEl.textContent = currentCourse?.title || 'Тесты';
+    if (subEl) subEl.textContent = 'Тесты и самопроверка';
+  } else if (tab === 'tasks') {
+    if (titleEl) titleEl.textContent = currentCourse?.title || 'Задачи';
+    if (subEl) subEl.textContent = 'Практические задачи и разбор кадров';
+  } else if (tab === 'notes') {
+    if (notesView === 'menu') showNotesMenu();
+    else showNotesDetail();
+  } else if (tab === 'settings') {
+    if (titleEl) titleEl.textContent = 'Настройки';
+    if (subEl) subEl.textContent = 'Параметры и информация';
+  }
 
   const btnMap = {
     tests: document.getElementById('dockPath') || document.getElementById('dockTests'),
@@ -188,27 +323,38 @@ function bindBottomDock() {
 
   btnTests?.addEventListener('click', () => switchTab('tests'));
   btnTasks?.addEventListener('click', () => switchTab('tasks'));
-  btnNotes?.addEventListener('click', () => switchTab('notes'));
+  btnNotes?.addEventListener('click', () => {
+    showNotesMenu();
+    switchTab('notes');
+  });
   btnSettings?.addEventListener('click', () => switchTab('settings'));
 }
 
-function renderCourseSwitcher(courses) {
-  const switcherEl = document.getElementById('course-switcher');
-  if (!switcherEl) return;
-  switcherEl.innerHTML = '';
+function renderNotesMenu(courses) {
+  const menuEl = document.getElementById('notes-menu-view');
+  if (!menuEl) return;
+
+  menuEl.innerHTML = `<div class="cnc-menu-list"></div>`;
+  const list = menuEl.querySelector('.cnc-menu-list');
 
   courses.forEach((course) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'cnc-course-btn';
-    btn.textContent = course.title || course.id;
-    if (currentCourse && currentCourse.courseId === course.id) {
-      btn.classList.add('is-active');
-    }
-    btn.addEventListener('click', () => {
-      if (course.dataPath) loadCourse(course.dataPath);
+    btn.className = 'cnc-menu-card';
+    btn.innerHTML = `
+      <div>
+        <div class="cnc-menu-title">${escapeHtml(course.title || course.id)}</div>
+        <div class="cnc-menu-sub">${escapeHtml(course.subtitle || 'Открыть конспект и схемы')}</div>
+      </div>
+      <div class="cnc-menu-arrow">→</div>
+    `;
+    btn.addEventListener('click', async () => {
+      if (course.dataPath) {
+        await loadCourse(course.dataPath);
+        showNotesDetail();
+      }
     });
-    switcherEl.appendChild(btn);
+    list.appendChild(btn);
   });
 }
 
@@ -225,6 +371,7 @@ function renderTheory(theory = []) {
       (block) => `
       <article class="cnc-card">
         <h3>${escapeHtml(block.title || '')}</h3>
+        ${block.diagram ? getDiagramSvg(block.diagram) : ''}
         <ul class="cnc-list">
           ${(block.items || [])
             .map(
@@ -363,7 +510,7 @@ async function initCoursesApp() {
     if (!res.ok) throw new Error(`courses/index.json: ${res.status}`);
     const index = await res.json();
     currentCourseList = Array.isArray(index.courses) ? index.courses : [];
-    renderCourseSwitcher(currentCourseList);
+    renderNotesMenu(currentCourseList);
 
     const activeCourse = currentCourseList.find((c) => c.status === 'ready') || currentCourseList[0];
     if (activeCourse?.dataPath) {
@@ -382,10 +529,6 @@ async function loadCourse(dataPath) {
     if (!res.ok) throw new Error(`course load failed (${dataPath}): ${res.status}`);
     currentCourse = await res.json();
 
-    const titleEl = document.getElementById('course-title');
-    if (titleEl && currentCourse.title) titleEl.textContent = currentCourse.title;
-
-    renderCourseSwitcher(currentCourseList);
     renderTheory(currentCourse.theory || []);
     renderTasks(currentCourse.tasks || []);
     renderTests(currentCourse.tests || []);
