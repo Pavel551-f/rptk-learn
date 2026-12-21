@@ -1,21 +1,33 @@
 {
   "appTitle": "CNC Lab — G-код и работа на ЧПУ",
+  "systemFiles": {
+    "fanuc": "./courses/systems-fanuc.json",
+    "iso": "./courses/systems-iso.json"
+  },
   "courses": [
     {
       "id": "g-code-basics",
+      "system": "fanuc",
       "title": "G-код и базовые команды",
-      "subtitle": "Fanuc: G00–G03, M-коды, системы координат, безопасность",
-      "icon": "cnc",
+      "subtitle": "G00–G03, G90/G91, M-коды, схемы",
       "dataPath": "./courses/g-code-basics/knowledge-base.json",
       "status": "ready"
     },
     {
       "id": "turning-cycles",
+      "system": "fanuc",
       "title": "Токарная обработка",
-      "subtitle": "G71/G72, резьба, коррекция на радиус пластины",
-      "icon": "lathe",
+      "subtitle": "Оси X/Z, G50, G70–G76, резьба",
       "dataPath": "./courses/turning-cycles/knowledge-base.json",
-      "status": "planned"
+      "status": "ready"
+    },
+    {
+      "id": "iso-basics",
+      "system": "iso",
+      "title": "Базовый ISO-код",
+      "subtitle": "Общие кадры, подачи, коррекции и циклы",
+      "dataPath": "./courses/g-code-basics/knowledge-base.json",
+      "status": "ready"
     }
   ]
 }
