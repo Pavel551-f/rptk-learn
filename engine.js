@@ -2,13 +2,13 @@ let currentCourse = null;
 let currentCourseList = [];
 let activeTab = 'tests';
 let notesView = 'systems'; // 'systems' | 'courses' | 'detail'
-let selectedSystem = 'fanuc'; // 'fanuc' | 'iso'
+let selectedSystem = 'fanuc';
 const userTaskAnswers = {};
 const userTestAnswers = {};
 
 let systemsMeta = [
   { id: 'fanuc', title: 'FANUC', subtitle: 'Стойки Fanuc', notes: [] },
-  { id: 'iso', title: 'ISO', subtitle: 'Стандарт ISO', notes: [] }
+  { id: 'iso', title: 'ISO', subtitle: 'Стандарт ISO 6983', notes: [] }
 ];
 
 function resolveCoursePath(path) {
@@ -109,10 +109,10 @@ function injectAppStyles() {
   const style = document.createElement('style');
   style.id = 'cnc-app-styles';
   style.textContent = `
+    .is-hidden { display:none !important; }
     .cnc-header { display:flex; flex-direction:column; gap:4px; margin-bottom:14px; }
     .cnc-header h1 { margin:0; font-size:22px; font-weight:900; color:var(--ink); }
     .cnc-subtitle { font-size:13px; color:var(--muted); font-weight:700; }
-    .cnc-panel.is-hidden { display:none; }
     .cnc-menu-list { display:flex; flex-direction:column; gap:10px; }
     .cnc-menu-card {
       width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -196,12 +196,12 @@ function buildShell() {
     <section id="panel-notes" class="cnc-panel is-hidden">
       <div id="notes-systems-view"></div>
       <div id="notes-courses-view" class="is-hidden">
-        <button type="button" class="cnc-back-btn" id="btnBackToSystems">← К выбору стойки</button>
+        <button type="button" class="cnc-back-btn" id="btnBackToSystems">← Назад к стойкам</button>
         <div id="notes-system-notes"></div>
         <div id="notes-courses-list"></div>
       </div>
       <div id="notes-detail-view" class="is-hidden">
-        <button type="button" class="cnc-back-btn" id="btnBackToCourses">← К конспектам стойки</button>
+        <button type="button" class="cnc-back-btn" id="btnBackToCourses">← Назад к списку</button>
         <div id="theory-container"></div>
       </div>
     </section>
@@ -219,7 +219,7 @@ function buildShell() {
           <li>Раздел <span>G-код и M-коды</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>1.4</span></li>
+          <li>Версия <span>1.5</span></li>
         </ul>
       </div>
     </section>
@@ -255,15 +255,16 @@ function setNotesView(view) {
   const subEl = document.getElementById('tab-subtitle');
   if (view === 'systems') {
     if (titleEl) titleEl.textContent = 'Конспекты';
-    if (subEl) subEl.textContent = 'Сначала выбери стойку: FANUC или ISO';
+    if (subEl) subEl.textContent = 'Выбери стойку: FANUC или ISO';
   } else if (view === 'courses') {
     const sys = systemsMeta.find((s) => s.id === selectedSystem);
     if (titleEl) titleEl.textContent = sys ? sys.title : 'Конспекты';
-    if (subEl) subEl.textContent = 'Особенности стойки и список конспектов';
+    if (subEl) subEl.textContent = 'Выбери тему конспекта';
   } else if (view === 'detail') {
     if (titleEl && currentCourse?.title) titleEl.textContent = currentCourse.title;
     if (subEl) subEl.textContent = 'Справочник и схемы';
   }
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function renderNotesSystems() {
@@ -297,12 +298,10 @@ function renderSystemNotesCards(systemId) {
   if (!container) return;
   const sys = systemsMeta.find((s) => s.id === systemId);
   const notes = Array.isArray(sys?.notes) ? sys.notes : [];
-
   if (!notes.length) {
     container.innerHTML = '';
     return;
   }
-
   container.innerHTML = notes
     .map(
       (block) => `
@@ -412,7 +411,6 @@ function renderTheory(theory = []) {
     theoryEl.innerHTML = '<div class="cnc-card">Раздел конспектов пока пуст.</div>';
     return;
   }
-
   theoryEl.innerHTML = theory
     .map(
       (block) => `
@@ -428,6 +426,22 @@ function renderTheory(theory = []) {
     `
     )
     .join('');
+}
+
+function checkTaskAnswer(task, rawInput) {
+  const normalized = rawInput.trim().replace(/\s+/g, ' ').toUpperCase();
+
+  // Строгая проверка: все шаблоны из expectedAll должны совпасть
+  if (Array.isArray(task.expectedAll) && task.expectedAll.length) {
+    return task.expectedAll.every((pattern) => new RegExp(pattern, 'i').test(normalized));
+  }
+
+  // Обычная проверка: хотя бы один вариант из expected
+  if (Array.isArray(task.expected) && task.expected.length) {
+    return task.expected.some((exp) => normalized.includes(String(exp).replace(/\s+/g, ' ').toUpperCase()));
+  }
+
+  return /G0?1/.test(normalized);
 }
 
 function renderTasks(tasks = []) {
@@ -478,16 +492,11 @@ function renderTasks(tasks = []) {
         feedback.textContent = 'Напиши ответ перед проверкой.';
         return;
       }
-      const expectedList = Array.isArray(task.expected) ? task.expected : [];
-      const normalized = val.replace(/\s+/g, ' ').toUpperCase();
-      const matched = expectedList.length
-        ? expectedList.some((exp) => normalized.includes(String(exp).replace(/\s+/g, ' ').toUpperCase()))
-        : /G0?1/.test(normalized);
-
+      const matched = checkTaskAnswer(task, val);
       feedback.className = matched ? 'cnc-feedback ok' : 'cnc-feedback err';
       feedback.textContent = matched
         ? 'Верно! Отличная работа.'
-        : 'Не совсем — загляни в разбор ниже или проверь код.';
+        : 'Не совсем — проверь команду и точное значение координаты.';
     });
 
     tasksEl.appendChild(card);
@@ -547,8 +556,7 @@ async function loadSystemFiles(systemFiles = {}) {
     ['fanuc', systemFiles.fanuc || './courses/systems-fanuc.json'],
     ['iso', systemFiles.iso || './courses/systems-iso.json']
   ];
-
-  const loaded = await Promise.all(
+  systemsMeta = await Promise.all(
     entries.map(async ([id, filePath]) => {
       try {
         const res = await fetch(toAppUrl(filePath), { cache: 'no-store' });
@@ -566,8 +574,6 @@ async function loadSystemFiles(systemFiles = {}) {
       }
     })
   );
-
-  systemsMeta = loaded;
 }
 
 async function initCoursesApp() {
@@ -583,7 +589,6 @@ async function initCoursesApp() {
     renderNotesSystems();
 
     currentCourseList = Array.isArray(index.courses) ? index.courses : [];
-
     const activeCourse = currentCourseList.find((c) => c.status === 'ready') || currentCourseList[0];
     if (activeCourse?.dataPath) {
       await loadCourse(activeCourse.dataPath);
