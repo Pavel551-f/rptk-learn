@@ -1,12 +1,14 @@
 let currentCourse = null;
 let currentCourseList = [];
 let examplesCatalog = [];
+let blueprintTrainer = [];
 let exampleFilter = 'all'; // 'all' | 'turning' | 'milling'
 let activeTab = 'tests';
 let notesView = 'systems'; // 'systems' | 'courses' | 'detail'
 let selectedSystem = 'fanuc';
 const userTaskAnswers = {};
 const userTestAnswers = {};
+const userBlueprintAnswers = {};
 
 let systemsMeta = [
   { id: 'fanuc', title: 'FANUC', subtitle: 'Стойки Fanuc', notes: [] },
@@ -172,6 +174,7 @@ function injectAppStyles() {
       background:var(--surface); color:var(--ink); font-weight:800; font-size:12px; cursor:pointer;
     }
     .cnc-chip.is-active { background:var(--purple); border-color:var(--purple-dark); color:#fff; }
+    .cnc-section-title { margin:18px 0 10px; font-size:18px; font-weight:900; color:var(--ink); }
     .cnc-menu-list { display:flex; flex-direction:column; gap:10px; }
     .cnc-menu-card {
       width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -236,6 +239,7 @@ function injectAppStyles() {
     .cnc-feedback { margin-top:8px; font-size:13px; font-weight:800; }
     .cnc-feedback.ok, .cnc-feedback .ok { color:var(--green); }
     .cnc-feedback.err, .cnc-feedback .err { color:var(--red); }
+    .cnc-explain { margin-top:8px; font-size:13px; color:var(--muted); line-height:1.45; }
     .cnc-options { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
     .cnc-option {
       text-align:left; padding:12px 14px; border-radius:12px;
@@ -273,6 +277,8 @@ function buildShell() {
         <button type="button" class="cnc-chip" data-filter="milling">Фрезерные</button>
       </div>
       <div id="examples-list"></div>
+      <h2 class="cnc-section-title">Мини-тренажёр по чтению чертежей</h2>
+      <div id="blueprint-trainer"></div>
     </section>
     <section id="panel-notes" class="cnc-panel is-hidden">
       <div id="notes-systems-view"></div>
@@ -297,10 +303,10 @@ function buildShell() {
       <div class="cnc-card">
         <h3>О приложении</h3>
         <ul class="about-list">
-          <li>Раздел <span>G-код, M-коды и примеры</span></li>
+          <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>1.8</span></li>
+          <li>Версия <span>1.9</span></li>
         </ul>
       </div>
     </section>
@@ -313,6 +319,7 @@ function buildShell() {
       exampleFilter = chip.dataset.filter || 'all';
       document.querySelectorAll('#examples-filters .cnc-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
       renderExamples(examplesCatalog);
+      renderBlueprintTrainer(blueprintTrainer);
     });
   });
 
@@ -510,6 +517,67 @@ function renderExamples(items = []) {
   });
 }
 
+function renderBlueprintTrainer(items = []) {
+  const container = document.getElementById('blueprint-trainer');
+  if (!container) return;
+
+  const filtered = items.filter((q) => exampleFilter === 'all' || q.machineType === exampleFilter);
+  if (!filtered.length) {
+    container.innerHTML = '<div class="cnc-card">Вопросов по чертежам для этого фильтра нет.</div>';
+    return;
+  }
+
+  const solvedCount = filtered.filter((q) => userBlueprintAnswers[q.id] === q.answer).length;
+  const headerHtml = `<div class="cnc-subtitle" style="margin-bottom:10px;">Решено по чертежам: ${solvedCount} из ${filtered.length}</div>`;
+
+  container.innerHTML = headerHtml;
+  filtered.forEach((item) => {
+    const card = document.createElement('article');
+    const picked = userBlueprintAnswers[item.id];
+    const isCorrect = picked === item.answer;
+    card.className = `cnc-card ${picked === undefined ? '' : isCorrect ? 'is-solved' : 'is-failed'}`;
+
+    const kind = item.machineType === 'milling' ? 'Фрезеровка' : 'Токарка';
+    const optionsHtml = (item.options || [])
+      .map((opt, idx) => {
+        let cls = 'cnc-option';
+        if (picked !== undefined) {
+          if (idx === item.answer) cls += ' is-correct';
+          else if (idx === picked) cls += ' is-wrong';
+        }
+        return `<button type="button" class="${cls}" data-idx="${idx}">${escapeHtml(opt)}</button>`;
+      })
+      .join('');
+
+    card.innerHTML = `
+      <div class="cnc-meta-badge">Чертёж · ${kind}</div>
+      <h3>${escapeHtml(item.title || '')}</h3>
+      ${item.diagram ? getDiagramSvg(item.diagram) : ''}
+      <p style="font-size:14px; margin:6px 0 10px; line-height:1.45;">${escapeHtml(item.prompt || '')}</p>
+      <div class="cnc-options">${optionsHtml}</div>
+      ${
+        picked === undefined
+          ? ''
+          : `
+            <div class="cnc-feedback ${isCorrect ? 'ok' : 'err'}">
+              ${isCorrect ? 'Верно!' : 'Неверно — правильный вариант выделен зелёным.'}
+            </div>
+            ${item.explain ? `<div class="cnc-explain">${escapeHtml(item.explain)}</div>` : ''}
+          `
+      }
+    `;
+
+    card.querySelectorAll('.cnc-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        userBlueprintAnswers[item.id] = Number(btn.dataset.idx);
+        renderBlueprintTrainer(items);
+      });
+    });
+
+    container.appendChild(card);
+  });
+}
+
 function switchTab(tab) {
   activeTab = tab;
   const titleEl = document.getElementById('course-title');
@@ -520,15 +588,20 @@ function switchTab(tab) {
   });
 
   if (tab === 'tests') {
+    const tests = currentCourse?.tests || [];
+    const ok = tests.filter((t) => userTestAnswers[t.id] === t.answer).length;
     if (titleEl) titleEl.textContent = currentCourse?.title || 'Тесты';
-    if (subEl) subEl.textContent = 'Тесты и самопроверка';
+    if (subEl) subEl.textContent = `Тесты: ${ok} из ${tests.length} правильно`;
   } else if (tab === 'tasks') {
+    const tasks = currentCourse?.tasks || [];
+    const ok = tasks.filter((t) => userTaskAnswers[t.id] && evaluateTask(t, userTaskAnswers[t.id]).ok).length;
     if (titleEl) titleEl.textContent = currentCourse?.title || 'Задачи';
-    if (subEl) subEl.textContent = 'Практические задачи и разбор кадров';
+    if (subEl) subEl.textContent = `Задачи: ${ok} из ${tasks.length} решено`;
   } else if (tab === 'examples') {
-    if (titleEl) titleEl.textContent = 'Примеры';
-    if (subEl) subEl.textContent = 'Чертёжи, размеры, техтребования и УП';
+    if (titleEl) titleEl.textContent = 'Примеры и чертежи';
+    if (subEl) subEl.textContent = 'Размеры, техтребования, УП и мини-тренажёр';
     renderExamples(examplesCatalog);
+    renderBlueprintTrainer(blueprintTrainer);
   } else if (tab === 'notes') {
     setNotesView(notesView);
   } else if (tab === 'settings') {
@@ -682,7 +755,7 @@ function renderTasks(tasks = []) {
     const btn = card.querySelector('.cnc-btn');
     const feedback = card.querySelector('.cnc-feedback');
 
-    btn.addEventListener('click', () => {
+    const runCheck = () => {
       const val = input.value.trim();
       userTaskAnswers[task.id] = val;
       const result = evaluateTask(task, val);
@@ -690,8 +763,15 @@ function renderTasks(tasks = []) {
       card.classList.toggle('is-failed', !result.ok && Boolean(val));
       feedback.className = result.ok ? 'cnc-feedback ok' : 'cnc-feedback err';
       feedback.textContent = result.message;
-    });
+      if (activeTab === 'tasks') {
+        const ok = tasks.filter((t) => userTaskAnswers[t.id] && evaluateTask(t, userTaskAnswers[t.id]).ok).length;
+        const subEl = document.getElementById('tab-subtitle');
+        if (subEl) subEl.textContent = `Задачи: ${ok} из ${tasks.length} решено`;
+      }
+    };
 
+    if (savedVal) runCheck();
+    btn.addEventListener('click', runCheck);
     tasksEl.appendChild(card);
   });
 }
@@ -737,6 +817,11 @@ function renderTests(tests = []) {
       btn.addEventListener('click', () => {
         userTestAnswers[item.id] = Number(btn.dataset.idx);
         renderTests(tests);
+        if (activeTab === 'tests') {
+          const ok = tests.filter((t) => userTestAnswers[t.id] === t.answer).length;
+          const subEl = document.getElementById('tab-subtitle');
+          if (subEl) subEl.textContent = `Тесты: ${ok} из ${tests.length} правильно`;
+        }
       });
     });
 
@@ -775,11 +860,15 @@ async function loadExamplesCatalog(examplesPath = './courses/examples-catalog.js
     if (!res.ok) throw new Error(`${examplesPath}: ${res.status}`);
     const data = await res.json();
     examplesCatalog = Array.isArray(data.examples) ? data.examples : [];
+    blueprintTrainer = Array.isArray(data.blueprintTrainer) ? data.blueprintTrainer : [];
     renderExamples(examplesCatalog);
+    renderBlueprintTrainer(blueprintTrainer);
   } catch (err) {
     console.warn('[loadExamplesCatalog]', err);
     examplesCatalog = [];
+    blueprintTrainer = [];
     renderExamples([]);
+    renderBlueprintTrainer([]);
   }
 }
 
