@@ -1,5 +1,7 @@
 let currentCourse = null;
 let currentCourseList = [];
+let examplesCatalog = [];
+let exampleFilter = 'all'; // 'all' | 'turning' | 'milling'
 let activeTab = 'tests';
 let notesView = 'systems'; // 'systems' | 'courses' | 'detail'
 let selectedSystem = 'fanuc';
@@ -35,7 +37,7 @@ function highlightGcode(code = '') {
   const escaped = escapeHtml(code);
   return escaped
     .replace(/(\;[^\n]*|\([^\)]*\))/g, '<span class="gcode-comment">$1</span>')
-    .replace(/\b(N\d+)\b/g, '<span class="gcode-line">$1</span>')
+    .replace(/\b(N\d+|O\d+)\b/g, '<span class="gcode-line">$1</span>')
     .replace(/\b(G\d+(?:\.\d+)?)\b/g, '<span class="gcode-g">$1</span>')
     .replace(/\b(M\d+)\b/g, '<span class="gcode-m">$1</span>')
     .replace(/\b([XYZUVWABCIJKRFSQP])(-?\d+(?:\.\d+)?)\b/g, '<span class="gcode-axis">$1</span><span class="gcode-num">$2</span>')
@@ -58,20 +60,15 @@ function getDiagramSvg(name) {
         <text x="120" y="53" font-size="9" font-weight="700" fill="var(--ink)">P2</text>
         <line x1="25" y1="125" x2="68" y2="101" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 2"/>
         <line x1="25" y1="125" x2="122" y2="62" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 2"/>
-        <text x="85" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">Все точки от 0</text>
         <line x1="170" y1="18" x2="170" y2="138" stroke="var(--border)" stroke-width="1.5"/>
         <text x="255" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G91 (Приращения)</text>
         <line x1="195" y1="125" x2="320" y2="125" stroke="var(--muted)" stroke-width="1.5"/>
         <line x1="195" y1="125" x2="195" y2="35" stroke="var(--muted)" stroke-width="1.5"/>
         <circle cx="195" cy="125" r="4" fill="#ef4444"/>
-        <text x="189" y="140" font-size="9" font-weight="800" fill="#ef4444">0</text>
         <circle cx="240" cy="100" r="4" fill="var(--blue)"/>
-        <text x="234" y="114" font-size="9" font-weight="700" fill="var(--ink)">P1</text>
         <circle cx="295" cy="60" r="4" fill="var(--green)"/>
-        <text x="290" y="53" font-size="9" font-weight="700" fill="var(--ink)">P2</text>
         <line x1="195" y1="125" x2="237" y2="101" stroke="var(--blue)" stroke-width="2"/>
         <line x1="240" y1="100" x2="292" y2="62" stroke="var(--green)" stroke-width="2"/>
-        <text x="255" y="144" text-anchor="middle" font-size="9" fill="var(--muted)">От прошлой точки</text>
       </svg>
     `,
     'g00-g03': `
@@ -95,9 +92,65 @@ function getDiagramSvg(name) {
         <text x="208" y="84" font-size="10" font-weight="900" fill="#ef4444">Z0 X0</text>
         <line x1="201" y1="70" x2="280" y2="70" stroke="var(--blue)" stroke-width="2.5"/>
         <text x="268" y="61" font-size="11" font-weight="900" fill="var(--blue)">+Z</text>
-        <text x="130" y="63" font-size="10" font-weight="800" fill="var(--blue)">← −Z</text>
         <line x1="201" y1="70" x2="201" y2="18" stroke="var(--green)" stroke-width="2.5"/>
         <text x="208" y="26" font-size="11" font-weight="900" fill="var(--green)">+X (Ø)</text>
+      </svg>
+    `,
+    'drawing-turning-shaft': `
+      <svg viewBox="0 0 360 175" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="171" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <line x1="18" y1="92" x2="342" y2="92" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="10 4 2 4"/>
+        <path d="M 60 44 L 210 44 L 210 66 L 282 66 L 296 80 L 296 104 L 282 118 L 210 118 L 210 140 L 60 140 Z"
+              fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <line x1="210" y1="146" x2="210" y2="162" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="296" y1="110" x2="296" y2="162" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="210" y1="156" x2="296" y2="156" stroke="var(--blue)" stroke-width="1.5"/>
+        <text x="253" y="152" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">25</text>
+        <line x1="60" y1="146" x2="60" y2="162" stroke="var(--ink)" stroke-width="1"/>
+        <line x1="60" y1="156" x2="210" y2="156" stroke="var(--ink)" stroke-width="1.2"/>
+        <text x="135" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">35</text>
+        <text x="315" y="88" font-size="10" font-weight="900" fill="var(--green)">Ø36</text>
+        <text x="24" y="96" font-size="10" font-weight="900" fill="var(--ink)">Ø50</text>
+        <text x="292" y="56" font-size="10" font-weight="800" fill="var(--purple)">1.5×45°</text>
+      </svg>
+    `,
+    'drawing-turning-thread': `
+      <svg viewBox="0 0 360 175" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="171" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <line x1="18" y1="90" x2="342" y2="90" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="10 4 2 4"/>
+        <rect x="55" y="52" width="140" height="76" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+        <rect x="195" y="66" width="18" height="48" fill="var(--surface)" stroke="#0f172a" stroke-width="1.8"/>
+        <rect x="213" y="60" width="84" height="60" fill="#e2e8f0" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 2"/>
+        <text x="255" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="var(--blue)">M20×1.5</text>
+        <line x1="213" y1="145" x2="297" y2="145" stroke="var(--purple)" stroke-width="1.5"/>
+        <text x="255" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="var(--purple)">L = 22 (канавка Ø17)</text>
+      </svg>
+    `,
+    'drawing-milling-plate': `
+      <svg viewBox="0 0 360 185" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="181" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <rect x="70" y="34" width="220" height="114" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <line x1="180" y1="20" x2="180" y2="162" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="8 4 2 4"/>
+        <line x1="52" y1="91" x2="308" y2="91" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="8 4 2 4"/>
+        <circle cx="180" cy="91" r="4" fill="#ef4444"/>
+        <text x="187" y="105" font-size="9" font-weight="900" fill="#ef4444">G54</text>
+        <circle cx="115" cy="57" r="7" fill="var(--surface)" stroke="var(--blue)" stroke-width="2"/>
+        <circle cx="245" cy="57" r="7" fill="var(--surface)" stroke="var(--blue)" stroke-width="2"/>
+        <circle cx="245" cy="125" r="7" fill="var(--surface)" stroke="var(--blue)" stroke-width="2"/>
+        <circle cx="115" cy="125" r="7" fill="var(--surface)" stroke="var(--blue)" stroke-width="2"/>
+        <text x="180" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="var(--ink)">100</text>
+        <text x="44" y="95" text-anchor="middle" font-size="10" font-weight="900" fill="var(--ink)" transform="rotate(-90 44 95)">80</text>
+        <text x="275" y="168" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">4×Ø8.5 (Z-14)</text>
+      </svg>
+    `,
+    'drawing-milling-island': `
+      <svg viewBox="0 0 360 185" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="181" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <rect x="65" y="30" width="230" height="124" rx="14" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <rect x="132" y="62" width="96" height="60" rx="6" fill="var(--surface)" stroke="var(--green)" stroke-width="2.2"/>
+        <text x="180" y="96" text-anchor="middle" font-size="10" font-weight="900" fill="var(--green)">36×24 (Z0)</text>
+        <text x="180" y="22" text-anchor="middle" font-size="10" font-weight="900" fill="var(--ink)">Карман 80×60 (Z−8)</text>
+        <text x="180" y="170" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">Углы R6 · G41/G42</text>
       </svg>
     `
   };
@@ -113,6 +166,12 @@ function injectAppStyles() {
     .cnc-header { display:flex; flex-direction:column; gap:4px; margin-bottom:14px; }
     .cnc-header h1 { margin:0; font-size:22px; font-weight:900; color:var(--ink); }
     .cnc-subtitle { font-size:13px; color:var(--muted); font-weight:700; }
+    .cnc-filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .cnc-chip {
+      padding:8px 12px; border-radius:999px; border:1.5px solid var(--border);
+      background:var(--surface); color:var(--ink); font-weight:800; font-size:12px; cursor:pointer;
+    }
+    .cnc-chip.is-active { background:var(--purple); border-color:var(--purple-dark); color:#fff; }
     .cnc-menu-list { display:flex; flex-direction:column; gap:10px; }
     .cnc-menu-card {
       width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -136,15 +195,27 @@ function injectAppStyles() {
     .cnc-card.is-solved { border-color: var(--green); }
     .cnc-card.is-failed { border-color: var(--red); }
     .cnc-card h3 { margin:0 0 10px; font-size:17px; font-weight:900; }
+    .cnc-meta-badge {
+      display:inline-block; font-size:11px; font-weight:900; padding:3px 8px;
+      border-radius:8px; background:var(--surface-soft); color:var(--purple); margin-bottom:8px;
+    }
     .cnc-list { margin:0; padding-left:18px; line-height:1.5; }
-    .cnc-list li { margin-bottom:8px; font-size:14px; }
+    .cnc-list li { margin-bottom:6px; font-size:14px; }
     .cnc-list code {
       font-family:ui-monospace,Consolas,monospace; font-weight:800;
       color:var(--purple); background:var(--surface-soft); padding:2px 6px; border-radius:6px;
     }
+    .cnc-code-wrap { position:relative; }
+    .cnc-copy-btn {
+      position:absolute; top:8px; right:8px; z-index:2;
+      padding:5px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.22);
+      background:rgba(15,23,42,0.85); color:#e2e8f0; font-size:11px; font-weight:800;
+      cursor:pointer;
+    }
+    .cnc-copy-btn.is-copied { border-color:var(--green); color:#4ade80; }
     .cnc-code {
       margin:10px 0; padding:12px; border-radius:12px; background:#0f172a; color:#e2e8f0;
-      overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:14px; line-height:1.5;
+      overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:13px; line-height:1.5;
     }
     .gcode-g { color:#38bdf8; font-weight:700; }
     .gcode-m { color:#f472b6; font-weight:700; }
@@ -195,6 +266,14 @@ function buildShell() {
     </header>
     <section id="panel-tests" class="cnc-panel"></section>
     <section id="panel-tasks" class="cnc-panel is-hidden"></section>
+    <section id="panel-examples" class="cnc-panel is-hidden">
+      <div class="cnc-filter-row" id="examples-filters">
+        <button type="button" class="cnc-chip is-active" data-filter="all">Все</button>
+        <button type="button" class="cnc-chip" data-filter="turning">Токарные</button>
+        <button type="button" class="cnc-chip" data-filter="milling">Фрезерные</button>
+      </div>
+      <div id="examples-list"></div>
+    </section>
     <section id="panel-notes" class="cnc-panel is-hidden">
       <div id="notes-systems-view"></div>
       <div id="notes-courses-view" class="is-hidden">
@@ -218,10 +297,10 @@ function buildShell() {
       <div class="cnc-card">
         <h3>О приложении</h3>
         <ul class="about-list">
-          <li>Раздел <span>G-код и M-коды</span></li>
+          <li>Раздел <span>G-код, M-коды и примеры</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>1.6</span></li>
+          <li>Версия <span>1.8</span></li>
         </ul>
       </div>
     </section>
@@ -229,6 +308,13 @@ function buildShell() {
 
   document.getElementById('btnBackToSystems')?.addEventListener('click', () => renderNotesSystems());
   document.getElementById('btnBackToCourses')?.addEventListener('click', () => renderNotesCourses(selectedSystem));
+  document.querySelectorAll('#examples-filters .cnc-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      exampleFilter = chip.dataset.filter || 'all';
+      document.querySelectorAll('#examples-filters .cnc-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
+      renderExamples(examplesCatalog);
+    });
+  });
 
   initTheme();
   bindBottomDock();
@@ -358,12 +444,78 @@ function renderNotesCourses(systemId) {
   });
 }
 
+function renderExamples(items = []) {
+  const listEl = document.getElementById('examples-list');
+  if (!listEl) return;
+
+  const filtered = items.filter((ex) => exampleFilter === 'all' || ex.machineType === exampleFilter);
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="cnc-card">Примеров для этого фильтра пока нет.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered
+    .map((ex) => {
+      const kind = ex.machineType === 'milling' ? 'Фрезерный пример' : 'Токарный пример';
+      const sys = String(ex.system || 'FANUC').toUpperCase();
+      const dims = Array.isArray(ex.dimensions) && ex.dimensions.length
+        ? `<h4>Размеры и допуски</h4><ul class="cnc-list">${ex.dimensions.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`
+        : '';
+      const reqs = Array.isArray(ex.requirements) && ex.requirements.length
+        ? `<h4 style="margin-top:10px;">Техтребования</h4><ul class="cnc-list">${ex.requirements.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`
+        : '';
+      const codeHtml = ex.code
+        ? `
+          <div class="cnc-code-wrap">
+            <button type="button" class="cnc-copy-btn" data-code="${escapeHtml(ex.code)}">Копировать УП</button>
+            <pre class="cnc-code"><code>${highlightGcode(ex.code)}</code></pre>
+          </div>
+        `
+        : '';
+
+      return `
+        <article class="cnc-card">
+          <div class="cnc-meta-badge">${kind} · ${escapeHtml(sys)}</div>
+          <h3>${escapeHtml(ex.title || '')}</h3>
+          ${ex.diagram ? getDiagramSvg(ex.diagram) : ''}
+          ${dims}
+          ${reqs}
+          ${codeHtml}
+        </article>
+      `;
+    })
+    .join('');
+
+  listEl.querySelectorAll('.cnc-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.code || '';
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const prev = btn.textContent;
+      btn.textContent = 'Скопировано';
+      btn.classList.add('is-copied');
+      setTimeout(() => {
+        btn.textContent = prev;
+        btn.classList.remove('is-copied');
+      }, 1500);
+    });
+  });
+}
+
 function switchTab(tab) {
   activeTab = tab;
   const titleEl = document.getElementById('course-title');
   const subEl = document.getElementById('tab-subtitle');
 
-  ['tests', 'tasks', 'notes', 'settings'].forEach((name) => {
+  ['tests', 'tasks', 'examples', 'notes', 'settings'].forEach((name) => {
     document.getElementById(`panel-${name}`)?.classList.toggle('is-hidden', name !== tab);
   });
 
@@ -373,6 +525,10 @@ function switchTab(tab) {
   } else if (tab === 'tasks') {
     if (titleEl) titleEl.textContent = currentCourse?.title || 'Задачи';
     if (subEl) subEl.textContent = 'Практические задачи и разбор кадров';
+  } else if (tab === 'examples') {
+    if (titleEl) titleEl.textContent = 'Примеры';
+    if (subEl) subEl.textContent = 'Чертёжи, размеры, техтребования и УП';
+    renderExamples(examplesCatalog);
   } else if (tab === 'notes') {
     setNotesView(notesView);
   } else if (tab === 'settings') {
@@ -383,6 +539,7 @@ function switchTab(tab) {
   const btnMap = {
     tests: document.getElementById('dockPath') || document.getElementById('dockTests'),
     tasks: document.getElementById('dockTasks'),
+    examples: document.getElementById('dockExamples'),
     notes: document.getElementById('dockNotes'),
     settings: document.getElementById('dockSettings')
   };
@@ -394,11 +551,13 @@ function switchTab(tab) {
 function bindBottomDock() {
   const btnTests = document.getElementById('dockPath') || document.getElementById('dockTests');
   const btnTasks = document.getElementById('dockTasks');
+  const btnExamples = document.getElementById('dockExamples');
   const btnNotes = document.getElementById('dockNotes');
   const btnSettings = document.getElementById('dockSettings');
 
   btnTests?.addEventListener('click', () => switchTab('tests'));
   btnTasks?.addEventListener('click', () => switchTab('tasks'));
+  btnExamples?.addEventListener('click', () => switchTab('examples'));
   btnNotes?.addEventListener('click', () => {
     renderNotesSystems();
     switchTab('notes');
@@ -442,24 +601,19 @@ function normalizeGcodeLine(str = '') {
 function matchesToken(line, token) {
   const clean = normalizeGcodeLine(token);
   if (!clean) return false;
-
   if (/^[A-Z]-?\d+(?:\.\d+)?$/.test(clean)) {
     const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(^|[^A-Z0-9.])${escaped}(?=$|[^0-9.])`).test(line);
   }
-
   if (/^[GMT]\d+$/.test(clean)) {
     return new RegExp(`(^|[^A-Z0-9])${clean}(?=$|[^0-9.])`).test(line);
   }
-
   return line.includes(clean);
 }
 
 function evaluateTask(task, rawInput) {
   const line = normalizeGcodeLine(rawInput);
-  if (!line) {
-    return { ok: false, message: 'Напиши ответ перед проверкой.' };
-  }
+  if (!line) return { ok: false, message: 'Напиши ответ перед проверкой.' };
 
   const hasAll = Array.isArray(task.expectedAll) && task.expectedAll.length > 0;
   const hasAny = Array.isArray(task.expected) && task.expected.length > 0;
@@ -468,13 +622,11 @@ function evaluateTask(task, rawInput) {
     const allMatched = task.expectedAll.every((pattern) => {
       try {
         const isRegex = /[\\^$.*+?()[\]{}|]/.test(pattern);
-        if (isRegex) return new RegExp(pattern, 'i').test(line);
-        return matchesToken(line, pattern);
+        return isRegex ? new RegExp(pattern, 'i').test(line) : matchesToken(line, pattern);
       } catch {
         return matchesToken(line, pattern);
       }
     });
-
     return allMatched
       ? { ok: true, message: 'Верно! Все условия кадра выполнены.' }
       : { ok: false, message: 'Неверно — проверь обязательные команды и точные значения координат.' };
@@ -617,6 +769,20 @@ async function loadSystemFiles(systemFiles = {}) {
   );
 }
 
+async function loadExamplesCatalog(examplesPath = './courses/examples-catalog.json') {
+  try {
+    const res = await fetch(toAppUrl(examplesPath), { cache: 'no-store' });
+    if (!res.ok) throw new Error(`${examplesPath}: ${res.status}`);
+    const data = await res.json();
+    examplesCatalog = Array.isArray(data.examples) ? data.examples : [];
+    renderExamples(examplesCatalog);
+  } catch (err) {
+    console.warn('[loadExamplesCatalog]', err);
+    examplesCatalog = [];
+    renderExamples([]);
+  }
+}
+
 async function initCoursesApp() {
   buildShell();
   renderNotesSystems();
@@ -626,7 +792,10 @@ async function initCoursesApp() {
     if (!res.ok) throw new Error(`courses/index.json: ${res.status}`);
     const index = await res.json();
 
-    await loadSystemFiles(index.systemFiles);
+    await Promise.all([
+      loadSystemFiles(index.systemFiles),
+      loadExamplesCatalog(index.examplesPath)
+    ]);
     renderNotesSystems();
 
     currentCourseList = Array.isArray(index.courses) ? index.courses : [];
