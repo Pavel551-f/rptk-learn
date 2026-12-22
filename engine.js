@@ -8,6 +8,7 @@ let trainerFilter = 'turning'; // 'turning' | 'milling'
 let activeTab = 'tests';
 let notesView = 'systems'; // 'systems' | 'courses' | 'detail'
 let selectedSystem = 'fanuc';
+const BUILD_TAG = String(Date.now());
 const userTaskAnswers = {};
 const userTestAnswers = {};
 const userBlueprintAnswers = {};
@@ -127,8 +128,10 @@ function resolveCoursePath(path) {
   return trimmed.startsWith('./') ? trimmed : `./${trimmed}`;
 }
 
-function toAppUrl(relPath) {
-  return new URL(resolveCoursePath(relPath), document.baseURI).toString();
+function toAppUrl(relPath, bustCache = true) {
+  const url = new URL(resolveCoursePath(relPath), document.baseURI);
+  if (bustCache) url.searchParams.set('v', BUILD_TAG);
+  return url.toString();
 }
 
 function escapeHtml(str = '') {
@@ -155,40 +158,30 @@ function getDiagramSvg(name) {
     'base-points-milling': `
       <svg viewBox="0 0 360 215" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
         <rect x="2" y="2" width="356" height="211" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
-        <!-- Стол станка -->
         <rect x="30" y="156" width="300" height="28" rx="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/>
         <text x="180" y="174" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">Стол станка</text>
-        <!-- Деталь -->
         <rect x="120" y="114" width="120" height="42" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8"/>
         <text x="180" y="139" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">Деталь</text>
-        <!-- Шпиндель и инструмент -->
         <rect x="152" y="18" width="56" height="36" fill="#94a3b8" stroke="#0f172a" stroke-width="1.6"/>
         <text x="180" y="40" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff">Шпиндель</text>
         <rect x="166" y="54" width="28" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="174" y="76" width="12" height="28" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
-        <!-- Точка N (торец шпинделя) -->
         <circle cx="180" cy="54" r="4.5" fill="#7c3aed"/>
         <text x="190" y="57" font-size="10" font-weight="900" fill="#7c3aed">N (торец шпинделя)</text>
-        <!-- Точка N1 (режущая кромка) -->
         <circle cx="180" cy="104" r="4.5" fill="#2563eb"/>
         <text x="190" y="106" font-size="10" font-weight="900" fill="#2563eb">N1 (режущая кромка)</text>
-        <!-- Размер L = N - N1 -->
         <line x1="142" y1="54" x2="142" y2="104" stroke="#7c3aed" stroke-width="1.6"/>
         <line x1="137" y1="54" x2="147" y2="54" stroke="#7c3aed" stroke-width="1.4"/>
         <line x1="137" y1="104" x2="147" y2="104" stroke="#7c3aed" stroke-width="1.4"/>
         <text x="108" y="83" font-size="10" font-weight="900" fill="#7c3aed">L = N−N1</text>
-        <!-- Точка W (нуль детали) -->
         <circle cx="120" cy="114" r="4.5" fill="#16a34a"/>
         <text x="72" y="112" font-size="10" font-weight="900" fill="#16a34a">W (нуль</text>
         <text x="72" y="123" font-size="10" font-weight="900" fill="#16a34a">детали)</text>
-        <!-- Точка M (ноль станка) -->
         <circle cx="30" cy="156" r="4.5" fill="#ef4444"/>
         <text x="38" y="149" font-size="10" font-weight="900" fill="#ef4444">M (ноль станка)</text>
-        <!-- Точка R (референтная точка) -->
         <circle cx="316" cy="34" r="4.5" fill="#f59e0b"/>
         <text x="275" y="25" font-size="9.5" font-weight="900" fill="#d97706">R (базовая/</text>
         <text x="275" y="36" font-size="9.5" font-weight="900" fill="#d97706">референт.)</text>
-        <!-- Оси X / Z -->
         <line x1="30" y1="198" x2="88" y2="198" stroke="#0f172a" stroke-width="1.5"/>
         <text x="94" y="202" font-size="10" font-weight="900" fill="#0f172a">X (вдоль стола)</text>
         <line x1="210" y1="198" x2="268" y2="198" stroke="#0f172a" stroke-width="1.5"/>
@@ -368,7 +361,7 @@ function injectAppStyles() {
       border:1px solid var(--border); overflow:hidden; margin-bottom:12px;
     }
     .cnc-progress > span { display:block; height:100%; background:var(--green); transition:width 0.2s ease; }
-    .cnc-menu-list { display:flex; flex-direction:column; gap:10px; }
+    .cnc-menu-list { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
     .cnc-menu-card {
       width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
       padding:15px; border-radius:18px; border:1.5px solid var(--border);
@@ -755,16 +748,11 @@ function bindMachinistCalculators() {
 function analyzeUserGcode(code = '', drillDiameter = 0) {
   const raw = String(code || '').trim();
   if (!raw) {
-    return {
-      issues: ['Вставь фрагмент G-кода перед проверкой.'],
-      goods: [],
-      report: ''
-    };
+    return { issues: ['Вставь фрагмент G-кода перед проверкой.'], goods: [], report: '' };
   }
 
   const issues = [];
   const goods = [];
-
   const sourceLines = raw.split(/\r?\n/);
   const blocks = [];
 
@@ -774,15 +762,8 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
 
     for (let i = 0; i < sourceLine.length; i += 1) {
       const ch = sourceLine[i];
-
-      if (ch === '(') {
-        commentDepth += 1;
-        continue;
-      }
-      if (ch === ')' && commentDepth > 0) {
-        commentDepth -= 1;
-        continue;
-      }
+      if (ch === '(') { commentDepth += 1; continue; }
+      if (ch === ')' && commentDepth > 0) { commentDepth -= 1; continue; }
       if (ch === ';' && commentDepth === 0) break;
       if (commentDepth === 0) codePart += ch;
     }
@@ -793,21 +774,10 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
     const words = [];
     const wordRegex = /([A-Z])\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))/g;
     let match;
-
     while ((match = wordRegex.exec(clean)) !== null) {
-      words.push({
-        letter: match[1],
-        value: Number(match[2]),
-        rawValue: match[2],
-        token: `${match[1]}${match[2]}`
-      });
+      words.push({ letter: match[1], value: Number(match[2]), rawValue: match[2], token: `${match[1]}${match[2]}` });
     }
-
-    blocks.push({
-      lineNumber: index + 1,
-      text: clean,
-      words
-    });
+    blocks.push({ lineNumber: index + 1, text: clean, words });
   });
 
   const codeOnlyText = blocks.map((block) => block.text).join('\n');
@@ -818,102 +788,45 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
   blocks.forEach((block) => {
     const hasRapid = block.words.some((word) => word.letter === 'G' && Math.abs(word.value) < 0.000001);
     const feedWord = block.words.find((word) => word.letter === 'F');
-
     if (hasRapid && feedWord) {
-      goods.push(
-        `Кадр ${block.lineNumber}: F${feedWord.rawValue} записана вместе с G00. G00 выполняет быстрый ход, а не рабочую подачу; значение F может сохраняться для последующих движений G01 — проверь поведение своей стойки.`
-      );
+      goods.push(`Кадр ${block.lineNumber}: F${feedWord.rawValue} записана вместе с G00. Проверь поведение стойки.`);
     }
   });
 
   let activeCycleLine = null;
-  blocks.forEach((block) => {
-    const gCodes = block.words
-      .filter((word) => word.letter === 'G')
-      .map((word) => Math.round(word.value * 100) / 100);
-
-    if (activeCycleLine === null && gCodes.some((g) => [73, 81, 83, 84].includes(g))) {
-      activeCycleLine = block.lineNumber;
-    }
-    if (gCodes.includes(80)) {
-      activeCycleLine = null;
-    }
-  });
-
-  if (activeCycleLine !== null) {
-    issues.push(`Цикл сверления/резьбы включён (кадр ${activeCycleLine}), но после него не найден G80 для отмены цикла.`);
-  }
-
   let compensationLine = null;
   blocks.forEach((block) => {
-    const gCodes = block.words
-      .filter((word) => word.letter === 'G')
-      .map((word) => Math.round(word.value * 100) / 100);
-
-    if (compensationLine === null && (gCodes.includes(41) || gCodes.includes(42))) {
-      compensationLine = block.lineNumber;
-    }
-    if (gCodes.includes(40)) {
-      compensationLine = null;
-    }
+    const gCodes = block.words.filter((w) => w.letter === 'G').map((w) => Math.round(w.value * 100) / 100);
+    if (activeCycleLine === null && gCodes.some((g) => [73, 81, 83, 84].includes(g))) activeCycleLine = block.lineNumber;
+    if (gCodes.includes(80)) activeCycleLine = null;
+    if (compensationLine === null && (gCodes.includes(41) || gCodes.includes(42))) compensationLine = block.lineNumber;
+    if (gCodes.includes(40)) compensationLine = null;
   });
 
-  if (compensationLine !== null) {
-    issues.push(`Включена коррекция радиуса G41/G42 (кадр ${compensationLine}), но после неё не найден G40 для отмены.`);
-  }
+  if (activeCycleLine !== null) issues.push(`Цикл сверления/резьбы включён (кадр ${activeCycleLine}), но не найден G80.`);
+  if (compensationLine !== null) issues.push(`Включена коррекция G41/G42 (кадр ${compensationLine}), но не найден G40.`);
 
-  const hasM30 = blocks.some((block) =>
-    block.words.some((word) => word.letter === 'M' && Math.round(word.value * 100) / 100 === 30)
-  );
+  const hasM30 = blocks.some((b) => b.words.some((w) => w.letter === 'M' && Math.round(w.value * 100) / 100 === 30));
+  if (!hasM30) issues.push('Не найден M30 (конец программы).');
 
-  if (!hasM30) {
-    issues.push('Не найден M30 (конец программы). Если это полный текст управляющей программы, проверь завершение.');
-  }
-
-  const hasG01 = blocks.some((block) =>
-    block.words.some((word) => word.letter === 'G' && Math.round(word.value * 100) / 100 === 1)
-  );
-  const hasFeed = blocks.some((block) => block.words.some((word) => word.letter === 'F'));
-
-  if (hasG01 && !hasFeed) {
-    issues.push('Найдены движения G01, но в программе не задано ни одного значения F. Проверь, задана ли рабочая подача модально или в другом фрагменте.');
-  }
+  const hasG01 = blocks.some((b) => b.words.some((w) => w.letter === 'G' && Math.round(w.value * 100) / 100 === 1));
+  const hasFeed = blocks.some((b) => b.words.some((w) => w.letter === 'F'));
+  if (hasG01 && !hasFeed) issues.push('Найдены движения G01, но не задано ни одного значения F.');
 
   const diameter = Number(drillDiameter);
   if (Number.isFinite(diameter) && diameter > 0) {
     const cone = Number((diameter * 0.3).toFixed(2));
-    const negativeZ = [];
-
-    blocks.forEach((block) => {
-      block.words.forEach((word) => {
-        if (word.letter === 'Z' && word.value < 0) negativeZ.push(Math.abs(word.value));
-      });
-    });
-
+    const negativeZ = blocks.flatMap((b) => b.words.filter((w) => w.letter === 'Z' && w.value < 0).map((w) => Math.abs(w.value)));
     if (negativeZ.length) {
       const depth = Math.max(...negativeZ);
-      const calcTotal = Number((depth + cone).toFixed(2));
-      goods.push(`Для сверла Ø${diameter} мм ориентировочная поправка на конус 118° составляет ${cone} мм. При максимальной отрицательной координате Z−${depth} ориентир полной глубины: около Z−${calcTotal} мм. Проверь расчёт по чертежу и геометрии конкретного сверла.`);
+      goods.push(`Для сверла Ø${diameter} мм ориентир конуса ~${cone} мм, при Z−${depth} итоговый ориентир около Z−${Number((depth + cone).toFixed(2))} мм.`);
     } else {
-      goods.push(`Для сверла Ø${diameter} мм ориентировочная поправка на конус 118° составляет ${cone} мм. Отрицательная координата Z в коде не найдена, поэтому глубину автоматически не рассчитывал.`);
+      goods.push(`Для сверла Ø${diameter} мм ориентир конуса ~${cone} мм.`);
     }
   }
 
-  if (!issues.length && !goods.length) {
-    goods.push('По базовым проверкам явных проблем не найдено. Это не заменяет проверку управляющей программы на симуляторе и у наладчика.');
-  } else if (!issues.length) {
-    goods.push('Критичных замечаний по выполненным базовым проверкам не найдено. Информационные подсказки приведены выше.');
-  }
-
-  const report = [
-    'Проверка G-кода (профиль):',
-    ...issues.map((item) => `- ОШИБКА/ВНИМАНИЕ: ${item}`),
-    ...goods.map((item) => `- ОК/СПРАВКА: ${item}`),
-    '',
-    'Код:',
-    raw
-  ].join('\n');
-
+  if (!issues.length) goods.push('Критичных замечаний по базовым проверкам не найдено.');
+  const report = ['Проверка G-кода (профиль):', ...issues.map((i) => `- ОШИБКА: ${i}`), ...goods.map((g) => `- ОК: ${g}`), '', 'Код:', raw].join('\n');
   return { issues, goods, report };
 }
 
@@ -964,9 +877,6 @@ function buildShell() {
     <section id="panel-settings" class="cnc-panel is-hidden">
       <div class="cnc-card" id="codeCheckerCard">
         <h3>Проверить код</h3>
-        <p style="font-size:12.5px; color:var(--muted); margin:0 0 8px;">
-          Вставь свой G-код с пары — проверим базовые ошибки и скопируем отчёт для глубокой проверки в чате.
-        </p>
         <textarea id="userCodeInput" class="cnc-textarea" placeholder="Например:&#10;G73 X-30. Y20. Z-10. R4. Q3. F100. M8;&#10;G80;"></textarea>
         <div class="cnc-check-row">
           <input type="number" id="drillDiameterInput" class="cnc-input" placeholder="Ø сверла (необяз., напр. 8)" step="0.5" min="0">
@@ -1071,7 +981,7 @@ function buildShell() {
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>2.7</span></li>
+          <li>Версия <span>2.8</span></li>
         </ul>
       </div>
     </section>
@@ -1120,9 +1030,7 @@ function buildShell() {
     const codeVal = document.getElementById('userCodeInput')?.value || '';
     const dVal = Number(document.getElementById('drillDiameterInput')?.value || 0);
     const text = lastAuditReport || analyzeUserGcode(codeVal, dVal).report;
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
+    try { await navigator.clipboard.writeText(text); } catch {
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
@@ -1231,7 +1139,7 @@ function setNotesView(view) {
   } else if (view === 'courses') {
     const sys = systemsMeta.find((s) => s.id === selectedSystem);
     if (titleEl) titleEl.textContent = sys ? sys.title : 'Конспекты';
-    if (subEl) subEl.textContent = 'Выбери тему конспекта';
+    if (subEl) subEl.textContent = 'Конспект стойки и темы';
   } else if (view === 'detail') {
     if (titleEl && currentCourse?.title) titleEl.textContent = currentCourse.title;
     if (subEl) subEl.textContent = 'Справочник и схемы';
@@ -1271,16 +1179,15 @@ function renderSystemNotesCards(systemId) {
   const sys = systemsMeta.find((s) => s.id === systemId);
   const notes = Array.isArray(sys?.notes) ? sys.notes : [];
   if (!notes.length) {
-    container.innerHTML = '';
+    container.innerHTML =
+      '<div class="cnc-card">Конспект стойки не загрузился или пуст. Проверь <code>courses/systems-fanuc.json</code> и его JSON-синтаксис.</div>';
     return;
   }
   container.innerHTML = notes
     .map((block) => {
       const autoDiagram =
         block.diagram ||
-        (block.id === 'fanuc-base-points' || block.id === 'iso-base-points'
-          ? 'base-points-milling'
-          : '');
+        (block.id === 'fanuc-base-points' ? 'base-points-milling' : '');
       return `
       <article class="cnc-card">
         <h3>${escapeHtml(block.title || '')}</h3>
@@ -1306,7 +1213,7 @@ function renderNotesCourses(systemId) {
 
   const filtered = currentCourseList.filter((c) => (c.system || 'fanuc') === systemId);
   if (!filtered.length) {
-    listEl.innerHTML = '<div class="cnc-card">Для этой стойки конспектов пока нет.</div>';
+    listEl.innerHTML = '<div class="cnc-card">Для этой стойки тем пока нет.</div>';
     return;
   }
 
@@ -1379,9 +1286,7 @@ function renderExamples(items = []) {
   listEl.querySelectorAll('.cnc-copy-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const text = btn.dataset.code || '';
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
+      try { await navigator.clipboard.writeText(text); } catch {
         const ta = document.createElement('textarea');
         ta.value = text;
         document.body.appendChild(ta);
@@ -1392,10 +1297,7 @@ function renderExamples(items = []) {
       const prev = btn.textContent;
       btn.textContent = 'Скопировано';
       btn.classList.add('is-copied');
-      setTimeout(() => {
-        btn.textContent = prev;
-        btn.classList.remove('is-copied');
-      }, 1500);
+      setTimeout(() => { btn.textContent = prev; btn.classList.remove('is-copied'); }, 1500);
     });
   });
 }
@@ -1583,22 +1485,16 @@ function evaluateTask(task, rawInput) {
 
   if (hasAll) {
     const allMatched = task.expectedAll.every((pattern) => {
-      try {
-        return isRegexPattern(pattern) ? new RegExp(pattern, 'i').test(line) : matchesToken(line, pattern);
-      } catch {
-        return matchesToken(line, pattern);
-      }
+      try { return isRegexPattern(pattern) ? new RegExp(pattern, 'i').test(line) : matchesToken(line, pattern); }
+      catch { return matchesToken(line, pattern); }
     });
-    return allMatched
-      ? { ok: true, message: 'Верно! Все условия кадра выполнены.' }
-      : { ok: false, message: 'Неверно — проверь обязательные команды и точные значения координат.' };
+    return allMatched ? { ok: true, message: 'Верно! Все условия кадра выполнены.' } : { ok: false, message: 'Неверно — проверь команды и координаты.' };
   }
 
   if (hasAny) {
-    const matched = task.expected.some((exp) => matchesToken(line, exp));
-    return matched
+    return task.expected.some((exp) => matchesToken(line, exp))
       ? { ok: true, message: 'Верно! Отличная работа.' }
-      : { ok: false, message: 'Неверно — сверь команду и числовые значения с условием.' };
+      : { ok: false, message: 'Неверно — сверь команду и числовые значения.' };
   }
 
   return { ok: false, message: 'Для этой задачи ещё не задан эталон проверки в JSON.' };
@@ -1616,25 +1512,12 @@ function renderTasks(tasks = []) {
   tasks.forEach((task) => {
     const card = document.createElement('article');
     card.className = 'cnc-card';
-
-    const codeBlock = task.codeSnippet
-      ? `<pre class="cnc-code"><code>${highlightGcode(task.codeSnippet)}</code></pre>`
-      : '';
-
-    const hintBtn = task.hint
-      ? `<button type="button" class="cnc-hint-btn">Подсказка</button>`
-      : '';
-
-    const hintBox = task.hint
-      ? `<div class="cnc-hint-box is-hidden">${escapeHtml(task.hint)}</div>`
-      : '';
-
+    const codeBlock = task.codeSnippet ? `<pre class="cnc-code"><code>${highlightGcode(task.codeSnippet)}</code></pre>` : '';
+    const hintBtn = task.hint ? `<button type="button" class="cnc-hint-btn">Подсказка</button>` : '';
+    const hintBox = task.hint ? `<div class="cnc-hint-box is-hidden">${escapeHtml(task.hint)}</div>` : '';
     const stepsList = Array.isArray(task.steps) && task.steps.length
-      ? `<details style="margin:0;"><summary style="font-weight:800; cursor:pointer; font-size:13px;">Показать разбор</summary><ol style="margin-top:6px; padding-left:20px;">${task.steps
-          .map((s) => `<li style="margin-bottom:4px; font-size:13.5px;">${escapeHtml(s)}</li>`)
-          .join('')}</ol></details>`
+      ? `<details style="margin:0;"><summary style="font-weight:800; cursor:pointer; font-size:13px;">Показать разбор</summary><ol style="margin-top:6px; padding-left:20px;">${task.steps.map((s) => `<li style="margin-bottom:4px; font-size:13.5px;">${escapeHtml(s)}</li>`).join('')}</ol></details>`
       : '';
-
     const savedVal = userTaskAnswers[task.id] || '';
     card.innerHTML = `
       <h3>${escapeHtml(task.title || '')}</h3>
@@ -1691,7 +1574,6 @@ function renderTests(tests = []) {
     const card = document.createElement('article');
     card.className = 'cnc-card';
     const picked = userTestAnswers[item.id];
-
     const optionsHtml = (item.options || [])
       .map((opt, idx) => {
         let cls = 'cnc-option';
@@ -1707,11 +1589,7 @@ function renderTests(tests = []) {
       <h3>${item.id}. ${escapeHtml(item.q || '')}</h3>
       <div class="cnc-options">${optionsHtml}</div>
       <div class="cnc-feedback">${
-        picked === undefined
-          ? ''
-          : picked === item.answer
-            ? '<span class="ok">Правильно!</span>'
-            : '<span class="err">Неверно — правильный ответ зелёный</span>'
+        picked === undefined ? '' : picked === item.answer ? '<span class="ok">Правильно!</span>' : '<span class="err">Неверно — правильный ответ зелёный</span>'
       }</div>
     `;
 
@@ -1739,7 +1617,7 @@ async function loadSystemFiles(systemFiles = {}) {
   systemsMeta = await Promise.all(
     entries.map(async ([id, filePath]) => {
       try {
-        const res = await fetch(toAppUrl(filePath), { cache: 'no-store' });
+        const res = await fetch(toAppUrl(filePath, true), { cache: 'no-store' });
         if (!res.ok) throw new Error(`${filePath}: ${res.status}`);
         const data = await res.json();
         return {
@@ -1758,7 +1636,7 @@ async function loadSystemFiles(systemFiles = {}) {
 
 async function loadExamplesCatalog(examplesPath = './courses/examples-catalog.json') {
   try {
-    const res = await fetch(toAppUrl(examplesPath), { cache: 'no-store' });
+    const res = await fetch(toAppUrl(examplesPath, true), { cache: 'no-store' });
     if (!res.ok) throw new Error(`${examplesPath}: ${res.status}`);
     const data = await res.json();
     examplesCatalog = Array.isArray(data.examples) ? data.examples : [];
@@ -1779,7 +1657,7 @@ async function initCoursesApp() {
   renderNotesSystems();
   switchTab('tests');
   try {
-    const res = await fetch(toAppUrl('./courses/index.json'), { cache: 'no-store' });
+    const res = await fetch(toAppUrl('./courses/index.json', true), { cache: 'no-store' });
     if (!res.ok) throw new Error(`courses/index.json: ${res.status}`);
     const index = await res.json();
 
@@ -1799,15 +1677,14 @@ async function initCoursesApp() {
     console.error('[initCoursesApp]', err);
     const testsPanel = document.getElementById('panel-tests');
     if (testsPanel) {
-      testsPanel.innerHTML =
-        '<div class="cnc-card">Ошибка загрузки <code>./courses/index.json</code>.</div>';
+      testsPanel.innerHTML = '<div class="cnc-card">Ошибка загрузки <code>./courses/index.json</code>.</div>';
     }
   }
 }
 
 async function loadCourse(dataPath) {
   try {
-    const res = await fetch(toAppUrl(dataPath), { cache: 'no-store' });
+    const res = await fetch(toAppUrl(dataPath, true), { cache: 'no-store' });
     if (!res.ok) throw new Error(`course load failed (${dataPath}): ${res.status}`);
     currentCourse = await res.json();
 
@@ -1821,13 +1698,11 @@ async function loadCourse(dataPath) {
     console.error('[loadCourse]', err);
     const theoryEl = document.getElementById('theory-container');
     if (theoryEl) {
-      theoryEl.innerHTML =
-        `<div class="cnc-card">Не удалось загрузить файл: <code>${escapeHtml(dataPath)}</code></div>`;
+      theoryEl.innerHTML = `<div class="cnc-card">Не удалось загрузить файл: <code>${escapeHtml(dataPath)}</code></div>`;
     }
     const testsPanel = document.getElementById('panel-tests');
     if (testsPanel && activeTab === 'tests') {
-      testsPanel.innerHTML =
-        `<div class="cnc-card">Не удалось загрузить курс: <code>${escapeHtml(dataPath)}</code></div>`;
+      testsPanel.innerHTML = `<div class="cnc-card">Не удалось загрузить курс: <code>${escapeHtml(dataPath)}</code></div>`;
     }
   }
 }
