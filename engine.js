@@ -275,6 +275,16 @@ function injectAppStyles() {
     .cnc-feedback { margin-top:8px; font-size:12.5px; font-weight:800; }
     .cnc-feedback.ok, .cnc-feedback .ok { color:var(--green); }
     .cnc-feedback.err, .cnc-feedback .err { color:var(--red); }
+    .cnc-task-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+    .cnc-hint-btn {
+      padding:6px 11px; border-radius:10px; border:1.5px solid var(--border);
+      background:var(--surface-soft); color:var(--purple); font-weight:800; font-size:12px; cursor:pointer;
+    }
+    .cnc-hint-box {
+      margin-top:8px; padding:10px 12px; border-radius:12px;
+      background:var(--surface-soft); border-left:3px solid var(--purple);
+      font-size:12.5px; color:var(--ink); line-height:1.45;
+    }
     .cnc-explain { margin-top:8px; font-size:12.5px; color:var(--muted); line-height:1.45; }
     .cnc-options { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
     .cnc-option {
@@ -390,7 +400,7 @@ function buildShell() {
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>2.2</span></li>
+          <li>Версия <span>2.3</span></li>
         </ul>
       </div>
     </section>
@@ -892,8 +902,16 @@ function renderTasks(tasks = []) {
       ? `<pre class="cnc-code"><code>${highlightGcode(task.codeSnippet)}</code></pre>`
       : '';
 
+    const hintBtn = task.hint
+      ? `<button type="button" class="cnc-hint-btn">Подсказка</button>`
+      : '';
+
+    const hintBox = task.hint
+      ? `<div class="cnc-hint-box is-hidden">${escapeHtml(task.hint)}</div>`
+      : '';
+
     const stepsList = Array.isArray(task.steps) && task.steps.length
-      ? `<details style="margin-top:10px;"><summary style="font-weight:800; cursor:pointer;">Показать разбор</summary><ol style="margin-top:6px; padding-left:20px;">${task.steps
+      ? `<details style="margin:0;"><summary style="font-weight:800; cursor:pointer; font-size:13px;">Показать разбор</summary><ol style="margin-top:6px; padding-left:20px;">${task.steps
           .map((s) => `<li style="margin-bottom:4px; font-size:13.5px;">${escapeHtml(s)}</li>`)
           .join('')}</ol></details>`
       : '';
@@ -908,12 +926,21 @@ function renderTasks(tasks = []) {
         <button type="button" class="cnc-btn">Проверить</button>
       </div>
       <div class="cnc-feedback"></div>
-      ${stepsList}
+      ${hintBox}
+      ${(hintBtn || stepsList) ? `<div class="cnc-task-actions">${hintBtn}${stepsList}</div>` : ''}
     `;
 
     const input = card.querySelector('.cnc-input');
     const btn = card.querySelector('.cnc-btn');
     const feedback = card.querySelector('.cnc-feedback');
+    const toggleHintBtn = card.querySelector('.cnc-hint-btn');
+    const hintEl = card.querySelector('.cnc-hint-box');
+
+    toggleHintBtn?.addEventListener('click', () => {
+      if (!hintEl) return;
+      const isHidden = hintEl.classList.toggle('is-hidden');
+      toggleHintBtn.textContent = isHidden ? 'Подсказка' : 'Скрыть подсказку';
+    });
 
     const runCheck = () => {
       const val = input.value.trim();
