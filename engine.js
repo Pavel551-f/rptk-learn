@@ -152,6 +152,49 @@ function highlightGcode(code = '') {
 
 function getDiagramSvg(name) {
   const diagrams = {
+    'base-points-milling': `
+      <svg viewBox="0 0 360 215" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="211" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <!-- Стол станка -->
+        <rect x="30" y="156" width="300" height="28" rx="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="180" y="174" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">Стол станка</text>
+        <!-- Деталь -->
+        <rect x="120" y="114" width="120" height="42" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="180" y="139" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">Деталь</text>
+        <!-- Шпиндель и инструмент -->
+        <rect x="152" y="18" width="56" height="36" fill="#94a3b8" stroke="#0f172a" stroke-width="1.6"/>
+        <text x="180" y="40" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff">Шпиндель</text>
+        <rect x="166" y="54" width="28" height="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="174" y="76" width="12" height="28" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+        <!-- Точка N (торец шпинделя) -->
+        <circle cx="180" cy="54" r="4.5" fill="#7c3aed"/>
+        <text x="190" y="57" font-size="10" font-weight="900" fill="#7c3aed">N (торец шпинделя)</text>
+        <!-- Точка N1 (режущая кромка) -->
+        <circle cx="180" cy="104" r="4.5" fill="#2563eb"/>
+        <text x="190" y="106" font-size="10" font-weight="900" fill="#2563eb">N1 (режущая кромка)</text>
+        <!-- Размер L = N - N1 -->
+        <line x1="142" y1="54" x2="142" y2="104" stroke="#7c3aed" stroke-width="1.6"/>
+        <line x1="137" y1="54" x2="147" y2="54" stroke="#7c3aed" stroke-width="1.4"/>
+        <line x1="137" y1="104" x2="147" y2="104" stroke="#7c3aed" stroke-width="1.4"/>
+        <text x="108" y="83" font-size="10" font-weight="900" fill="#7c3aed">L = N−N1</text>
+        <!-- Точка W (нуль детали) -->
+        <circle cx="120" cy="114" r="4.5" fill="#16a34a"/>
+        <text x="72" y="112" font-size="10" font-weight="900" fill="#16a34a">W (нуль</text>
+        <text x="72" y="123" font-size="10" font-weight="900" fill="#16a34a">детали)</text>
+        <!-- Точка M (ноль станка) -->
+        <circle cx="30" cy="156" r="4.5" fill="#ef4444"/>
+        <text x="38" y="149" font-size="10" font-weight="900" fill="#ef4444">M (ноль станка)</text>
+        <!-- Точка R (референтная точка) -->
+        <circle cx="316" cy="34" r="4.5" fill="#f59e0b"/>
+        <text x="275" y="25" font-size="9.5" font-weight="900" fill="#d97706">R (базовая/</text>
+        <text x="275" y="36" font-size="9.5" font-weight="900" fill="#d97706">референт.)</text>
+        <!-- Оси X / Z -->
+        <line x1="30" y1="198" x2="88" y2="198" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="94" y="202" font-size="10" font-weight="900" fill="#0f172a">X (вдоль стола)</text>
+        <line x1="210" y1="198" x2="268" y2="198" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="274" y="202" font-size="10" font-weight="900" fill="#0f172a">Z (вверх/вниз)</text>
+      </svg>
+    `,
     'g90-g91': `
       <svg viewBox="0 0 340 155" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
         <rect x="2" y="2" width="336" height="151" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
@@ -555,12 +598,8 @@ function bindMachinistCalculators() {
     }
     const rpm = (1000 * vc) / (Math.PI * d);
     const lines = [`<strong>n (об/мин):</strong> ${fmtNum(rpm, 0)} об/мин`];
-    if (fz && z) {
-      lines.push(`<strong>Подача фрезерования Fm:</strong> ${fmtNum(rpm * fz * z, 0)} мм/мин`);
-    }
-    if (fnTurn) {
-      lines.push(`<strong>Эквивалент подачи точения:</strong> ${fmtNum(rpm * fnTurn, 0)} мм/мин`);
-    }
+    if (fz && z) lines.push(`<strong>Подача фрезерования Fm:</strong> ${fmtNum(rpm * fz * z, 0)} мм/мин`);
+    if (fnTurn) lines.push(`<strong>Эквивалент подачи точения:</strong> ${fmtNum(rpm * fnTurn, 0)} мм/мин`);
     out.innerHTML = lines.join('<br>');
   };
 
@@ -586,9 +625,7 @@ function bindMachinistCalculators() {
     const lines = [
       `<strong>Конус сверла (${fmtNum(angle, 1)}°):</strong> ${fmtNum(coneExact, 2)} мм (ориентир 0.3×D: ${fmtNum(d * 0.3, 2)} мм)`
     ];
-    if (targetZ) {
-      lines.push(`<strong>Полная глубина (сквозное/конус):</strong> Z-${fmtNum(targetZ + coneExact, 2)} мм`);
-    }
+    if (targetZ) lines.push(`<strong>Полная глубина (сквозное/конус):</strong> Z-${fmtNum(targetZ + coneExact, 2)} мм`);
     out.innerHTML = lines.join('<br>');
   };
 
@@ -1034,7 +1071,7 @@ function buildShell() {
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>2.6</span></li>
+          <li>Версия <span>2.7</span></li>
         </ul>
       </div>
     </section>
@@ -1238,18 +1275,24 @@ function renderSystemNotesCards(systemId) {
     return;
   }
   container.innerHTML = notes
-    .map(
-      (block) => `
+    .map((block) => {
+      const autoDiagram =
+        block.diagram ||
+        (block.id === 'fanuc-base-points' || block.id === 'iso-base-points'
+          ? 'base-points-milling'
+          : '');
+      return `
       <article class="cnc-card">
         <h3>${escapeHtml(block.title || '')}</h3>
+        ${autoDiagram ? getDiagramSvg(autoDiagram) : ''}
         <ul class="cnc-list">
           ${(block.items || [])
             .map((item) => `<li><code>${escapeHtml(item.term || '')}</code> — ${escapeHtml(item.definition || '')}</li>`)
             .join('')}
         </ul>
       </article>
-    `
-    )
+    `;
+    })
     .join('');
 }
 
