@@ -362,36 +362,170 @@ function injectAppStyles() {
 
 function analyzeUserGcode(code = '', drillDiameter = 0) {
   const raw = String(code || '').trim();
-  if (!raw) return { issues: ['Вставь фрагмент G-кода перед проверкой.'], goods: [], report: '' };
+  if (!raw) {
+    return {
+      issues: ['Вставь фрагмент G-кода перед проверкой.'],
+      goods: [],
+      report: ''
+    };
+  }
 
   const issues = [];
   const goods = [];
-  const upper = raw.toUpperCase();
 
-  if (/\d,\d/.test(upper)) issues.push('Найдены запятые в числах (например, 52,5) — для ЧПУ обычно нужна точка.');
-  if (/\bG00\b/i.test(upper) && /\bF\d/i.test(upper)) issues.push('Есть G00 с подачей F — проверь, не планировалось ли рабочее резание G01.');
-  if (/\b(G73|G81|G83|G84)\b/i.test(upper) && !/\bG80\b/i.test(upper)) issues.push('Включён цикл сверления/резьбы, но не виден отменяющий код G80.');
-  if (/\b(G41|G42)\b/i.test(upper) && !/\bG40\b/i.test(upper)) issues.push('Включена коррекция радиуса G41/G42, но нет отмены G40.');
-  if (!/\bM30\b/i.test(upper)) issues.push('Нет M30 (конец программы) — если это полный текст, проверь завершение.');
+  // Убираем комментарии, но сохраняем строки и номера кадров для понятного отчёта.
+  const sourceLines = raw.split(/\r?\n/);
+  const blocks = [];
 
-  if (drillDiameter > 0) {
-    const zMatch = upper.match(/\bZ(-?\d+(?:\.\d+)?)/);
-    const cone = Number((drillDiameter * 0.3).toFixed(2));
-    if (zMatch) {
-      const zVal = Math.abs(Number(zMatch[1]));
-      const calcTotal = Number((zVal + cone).toFixed(2));
-      goods.push(`По формуле сверла Ø${drillDiameter}: надбавка ≈ ${cone} мм (ориентир по глубине Z: Z-${calcTotal}).`);
+  sourceLines.forEach((sourceLine, index) => {
+    let codePart = '';
+    let commentDepth = 0;
+
+    for (let i = 0; i < sourceLine.length; i += 1) {
+      const ch = sourceLine[i];
+
+      if (ch === '(') {
+        commentDepth += 1;
+        continue;
+      }
+      if (ch === ')' && commentDepth > 0) {
+        commentDepth -= 1;
+        continue;
+      }
+      if (ch === ';' && commentDepth === 0) break;
+      if (commentDepth === 0) codePart += ch;
+    }
+
+    const clean = codePart.toUpperCase().trim();
+    if (!clean) return;
+
+    // Читаем слова G-кода без привязки к пробелам: G01Z0.F300 и G01 Z0 F300 равнозначны.
+    const words = [];
+    const wordRegex = /([A-Z])\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))/g;
+    let match;
+
+    while ((match = wordRegex.exec(clean)) !== null) {
+      words.push({
+        letter: match[1],
+        value: Number(match[2]),
+        rawValue: match[2],
+        token: `${match[1]}${match[2]}`
+      });
+    }
+
+    blocks.push({
+      lineNumber: index + 1,
+      text: clean,
+      words
+    });
+  });
+
+  const codeOnlyText = blocks.map((block) => block.text).join('\n');
+  if (/\d,\d/.test(codeOnlyText)) {
+    issues.push('Найдены десятичные запятые (например, 52,5). Для большинства систем ЧПУ в числах используют точку: 52.5.');
+  }
+
+  // G00 не выполняет рабочее перемещение с подачей F. F в том же кадре
+  // не означает, что G00 превратился в G01; на разных стойках обработка F
+  // в таком кадре может отличаться, поэтому это справка, а не ошибка.
+  blocks.forEach((block) => {
+    const hasRapid = block.words.some((word) => word.letter === 'G' && Math.abs(word.value) < 0.000001);
+    const feedWord = block.words.find((word) => word.letter === 'F');
+
+    if (hasRapid && feedWord) {
+      goods.push(
+        `Кадр ${block.lineNumber}: F${feedWord.rawValue} записана вместе с G00. G00 выполняет быстрый ход, а не рабочую подачу; значение F может сохраняться для последующих движений G01 — проверь поведение своей стойки.`
+      );
+    }
+  });
+
+  // Проверяем циклы по порядку: сохраняем первый кадр незакрытого цикла до G80.
+  let activeCycleLine = null;
+  blocks.forEach((block) => {
+    const gCodes = block.words
+      .filter((word) => word.letter === 'G')
+      .map((word) => Math.round(word.value * 100) / 100);
+
+    if (activeCycleLine === null && gCodes.some((g) => [73, 81, 83, 84].includes(g))) {
+      activeCycleLine = block.lineNumber;
+    }
+    if (gCodes.includes(80)) {
+      activeCycleLine = null;
+    }
+  });
+
+  if (activeCycleLine !== null) {
+    issues.push(`Цикл сверления/резьбы включён (кадр ${activeCycleLine}), но после него не найден G80 для отмены цикла.`);
+  }
+
+  // Аналогично проверяем коррекцию радиуса: сохраняем первый кадр G41/G42 до G40.
+  let compensationLine = null;
+  blocks.forEach((block) => {
+    const gCodes = block.words
+      .filter((word) => word.letter === 'G')
+      .map((word) => Math.round(word.value * 100) / 100);
+
+    if (compensationLine === null && (gCodes.includes(41) || gCodes.includes(42))) {
+      compensationLine = block.lineNumber;
+    }
+    if (gCodes.includes(40)) {
+      compensationLine = null;
+    }
+  });
+
+  if (compensationLine !== null) {
+    issues.push(`Включена коррекция радиуса G41/G42 (кадр ${compensationLine}), но после неё не найден G40 для отмены.`);
+  }
+
+  const hasM30 = blocks.some((block) =>
+    block.words.some((word) => word.letter === 'M' && Math.round(word.value * 100) / 100 === 30)
+  );
+
+  if (!hasM30) {
+    issues.push('Не найден M30 (конец программы). Если это полный текст управляющей программы, проверь завершение.');
+  }
+
+  // Дополнительная подсказка о подаче: учитываем F в любом кадре,
+  // не приписывая её всем G00 в программе.
+  const hasG01 = blocks.some((block) =>
+    block.words.some((word) => word.letter === 'G' && Math.round(word.value * 100) / 100 === 1)
+  );
+  const hasFeed = blocks.some((block) => block.words.some((word) => word.letter === 'F'));
+
+  if (hasG01 && !hasFeed) {
+    issues.push('Найдены движения G01, но в программе не задано ни одного значения F. Проверь, задана ли рабочая подача модально или в другом фрагменте.');
+  }
+
+  const diameter = Number(drillDiameter);
+  if (Number.isFinite(diameter) && diameter > 0) {
+    const cone = Number((diameter * 0.3).toFixed(2));
+    const negativeZ = [];
+
+    blocks.forEach((block) => {
+      block.words.forEach((word) => {
+        if (word.letter === 'Z' && word.value < 0) negativeZ.push(Math.abs(word.value));
+      });
+    });
+
+    if (negativeZ.length) {
+      const depth = Math.max(...negativeZ);
+      const calcTotal = Number((depth + cone).toFixed(2));
+      goods.push(`Для сверла Ø${diameter} мм ориентировочная поправка на конус 118° составляет ${cone} мм. При максимальной отрицательной координате Z−${depth} ориентир полной глубины: около Z−${calcTotal} мм. Проверь расчёт по чертежу и геометрии конкретного сверла.`);
     } else {
-      goods.push(`По формуле сверла Ø${drillDiameter}: надбавка конуса ≈ ${cone} мм.`);
+      goods.push(`Для сверла Ø${diameter} мм ориентировочная поправка на конус 118° составляет ${cone} мм. Отрицательная координата Z в коде не найдена, поэтому глубину автоматически не рассчитывал.`);
     }
   }
 
-  if (!issues.length) goods.push('Явных синтаксических ловушек не найдено.');
+  if (!issues.length && !goods.length) {
+    goods.push('По базовым проверкам явных проблем не найдено. Это не заменяет проверку управляющей программы на симуляторе и у наладчика.');
+  } else if (!issues.length) {
+    goods.push('Критичных замечаний по выполненным базовым проверкам не найдено. Информационные подсказки приведены выше.');
+  }
 
   const report = [
     'Проверка G-кода (профиль):',
-    ...issues.map((i) => `- ОШИБКА/ВНИМАНИЕ: ${i}`),
-    ...goods.map((g) => `- ОК/СПРАВКА: ${g}`),
+    ...issues.map((item) => `- ОШИБКА/ВНИМАНИЕ: ${item}`),
+    ...goods.map((item) => `- ОК/СПРАВКА: ${item}`),
     '',
     'Код:',
     raw
@@ -969,6 +1103,10 @@ function matchesToken(line, token) {
   return line.includes(clean);
 }
 
+function isRegexPattern(pattern = '') {
+  return /[\\^$*+?()[\]{}|]/.test(pattern);
+}
+
 function evaluateTask(task, rawInput) {
   const line = normalizeGcodeLine(rawInput);
   if (!line) return { ok: false, message: 'Напиши ответ перед проверкой.' };
@@ -979,8 +1117,7 @@ function evaluateTask(task, rawInput) {
   if (hasAll) {
     const allMatched = task.expectedAll.every((pattern) => {
       try {
-        const isRegex = /[\\^$.*+?()[\]{}|]/.test(pattern);
-        return isRegex ? new RegExp(pattern, 'i').test(line) : matchesToken(line, pattern);
+        return isRegexPattern(pattern) ? new RegExp(pattern, 'i').test(line) : matchesToken(line, pattern);
       } catch {
         return matchesToken(line, pattern);
       }
@@ -1190,10 +1327,14 @@ async function initCoursesApp() {
     if (activeCourse?.dataPath) {
       await loadCourse(activeCourse.dataPath);
     }
+    switchTab(activeTab);
   } catch (err) {
     console.error('[initCoursesApp]', err);
-    document.getElementById('panel-tests').innerHTML =
-      '<div class="cnc-card">Ошибка загрузки <code>./courses/index.json</code>.</div>';
+    const testsPanel = document.getElementById('panel-tests');
+    if (testsPanel) {
+      testsPanel.innerHTML =
+        '<div class="cnc-card">Ошибка загрузки <code>./courses/index.json</code>.</div>';
+    }
   }
 }
 
@@ -1206,10 +1347,21 @@ async function loadCourse(dataPath) {
     renderTheory(currentCourse.theory || []);
     renderTasks(currentCourse.tasks || []);
     renderTests(currentCourse.tests || []);
+    if (activeTab === 'tests' || activeTab === 'tasks') {
+      switchTab(activeTab);
+    }
   } catch (err) {
     console.error('[loadCourse]', err);
-    document.getElementById('theory-container').innerHTML =
-      `<div class="cnc-card">Не удалось загрузить файл: <code>${escapeHtml(dataPath)}</code></div>`;
+    const theoryEl = document.getElementById('theory-container');
+    if (theoryEl) {
+      theoryEl.innerHTML =
+        `<div class="cnc-card">Не удалось загрузить файл: <code>${escapeHtml(dataPath)}</code></div>`;
+    }
+    const testsPanel = document.getElementById('panel-tests');
+    if (testsPanel && activeTab === 'tests') {
+      testsPanel.innerHTML =
+        `<div class="cnc-card">Не удалось загрузить курс: <code>${escapeHtml(dataPath)}</code></div>`;
+    }
   }
 }
 
