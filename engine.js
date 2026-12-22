@@ -17,6 +17,108 @@ let systemsMeta = [
   { id: 'iso', title: 'ISO', subtitle: 'Стандарт ISO 6983', notes: [] }
 ];
 
+const CALCULATOR_TABS = [
+  {
+    id: 'speeds',
+    label: 'Режимы резания',
+    formula: 'n = (1000 × Vc) / (π × D)   |   Fm = n × fz × z',
+    legend: [
+      ['n', 'обороты шпинделя (об/мин)'],
+      ['Vc', 'скорость резания (м/мин)'],
+      ['D', 'диаметр фрезы или заготовки (мм)'],
+      ['Fm', 'минутная подача фрезерования (мм/мин)'],
+      ['fz', 'подача на один зуб (мм/зуб)'],
+      ['z', 'число режущих зубьев инструмента'],
+      ['fn', 'подача на оборот для токарки (мм/об)']
+    ],
+    example: {
+      text: 'Фреза Ø40 мм, z = 4, Vc = 180 м/мин, fz = 0.08 мм/зуб → n ≈ 1432 об/мин, Fm ≈ 458 мм/мин.',
+      values: { calcVc: 180, calcD: 40, calcFz: 0.08, calcZ: 4, calcFnTurn: 0.2 }
+    }
+  },
+  {
+    id: 'drill',
+    label: 'Конус сверла',
+    formula: 'ΔZ = D / (2 × tan(α / 2))   |   Z_итог = −(Z + ΔZ)',
+    legend: [
+      ['ΔZ', 'высота конусной части сверла (мм)'],
+      ['D', 'диаметр сверла (мм)'],
+      ['α', 'угол при вершине сверла (обычно 118° для HSS, 140° для твёрдого сплава)'],
+      ['Z', 'глубина цилиндрической части отверстия (мм)'],
+      ['0.3 × D', 'быстрый цеховой ориентир для угла 118°']
+    ],
+    example: {
+      text: 'Сверло Ø10 мм, угол 118°, глубина отверстия 20 мм → ΔZ ≈ 2.89 мм, ориентир по Z: около −22.89 мм.',
+      values: { calcDrillD: 10, calcDrillAngle: 118, calcDrillTargetZ: 20 }
+    }
+  },
+  {
+    id: 'thread',
+    label: 'Метрическая резьба',
+    formula: 'H = 0.866025 × P   |   D1 = D − 1.0825 × P',
+    legend: [
+      ['H', 'теоретическая высота профиля метрической резьбы (мм)'],
+      ['P', 'шаг резьбы (мм, например 1.5 для M20×1.5)'],
+      ['D', 'наружный диаметр резьбы (мм)'],
+      ['D1', 'ориентировочный диаметр сверла под внутреннюю резьбу (мм)'],
+      ['P (G76)', 'глубина резьбы во 2-й строке цикла G76 в микронах (1 мм = 1000 мкм)']
+    ],
+    example: {
+      text: 'Резьба M20×1.5 → H ≈ 1.299 мм, сверло под гайку D1 ≈ 18.38 мм, ориентир G76: около P974 (зависит от стандарта).',
+      values: { calcThreadD: 20, calcThreadP: 1.5 }
+    }
+  },
+  {
+    id: 'tap',
+    label: 'Метчик G84',
+    formula: 'n = (1000 × Vc) / (π × D)   |   F = n × P',
+    legend: [
+      ['n', 'обороты шпинделя для нарезания резьбы (об/мин)'],
+      ['Vc', 'рекомендуемая скорость резания метчиком (м/мин)'],
+      ['D', 'номинальный диаметр резьбы (мм)'],
+      ['P', 'шаг резьбы (мм)'],
+      ['F', 'минутная подача в цикле G84 (мм/мин, строго равна n × P)']
+    ],
+    example: {
+      text: 'Метчик M10×1.5, Vc = 15 м/мин → n ≈ 477 об/мин, подача F ≈ 716.2 мм/мин.',
+      values: { calcTapD: 10, calcTapP: 1.5, calcTapVc: 15 }
+    }
+  },
+  {
+    id: 'taper',
+    label: 'Конусность',
+    formula: 'K = (D − d) / L   |   α/2 = arctan((D − d) / (2 × L))',
+    legend: [
+      ['K', 'конусность (безразмерная величина, также пишут 1 : (1/K))'],
+      ['D', 'больший диаметр конуса (мм)'],
+      ['d', 'меньший диаметр конуса (мм)'],
+      ['L', 'длина конусного участка (мм)'],
+      ['α/2', 'половинный угол конуса (градусы)']
+    ],
+    example: {
+      text: 'Конус Ø44 → Ø28 на длине 30 мм → K ≈ 0.5333 (1:1.9), половинный угол ≈ 14.93°.',
+      values: { calcTaperBigD: 44, calcTaperSmallD: 28, calcTaperL: 30 }
+    }
+  },
+  {
+    id: 'mrr',
+    label: 'MRR и Ra',
+    formula: 'Q = (ae × ap × Fm) / 1000   |   f ≈ √(0.008 × Ra × rε)',
+    legend: [
+      ['Q (MRR)', 'объёмный съём материала (см³/мин)'],
+      ['ae', 'ширина резания / поперечный шаг (мм)'],
+      ['ap', 'глубина резания (мм)'],
+      ['Fm', 'минутная подача (мм/мин)'],
+      ['Ra', 'шероховатость поверхности (мкм)'],
+      ['rε', 'радиус при вершине пластины / скругления (мм)']
+    ],
+    example: {
+      text: 'ae = 6 мм, ap = 3 мм, Fm = 800 мм/мин → Q = 14.4 см³/мин; при Ra = 1.6 мкм и rε = 0.8 мм ориентир подачи ≈ 0.101.',
+      values: { calcAe: 6, calcAp: 3, calcFm: 800, calcRa: 1.6, calcTipR: 0.8 }
+    }
+  }
+];
+
 function resolveCoursePath(path) {
   if (!path) return './courses/index.json';
   const trimmed = String(path).trim();
@@ -278,9 +380,35 @@ function injectAppStyles() {
     .gcode-comment { color:#64748b; font-style:italic; }
     .cnc-check-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
     .cnc-input {
-      flex:1; min-width:180px; padding:10px 12px; border-radius:12px;
+      flex:1; min-width:140px; padding:10px 12px; border-radius:12px;
       border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink); font:inherit; font-weight:700;
     }
+    .cnc-calc-grid {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-top:8px;
+    }
+    .cnc-field { display:flex; flex-direction:column; gap:4px; }
+    .cnc-field label { font-size:11.5px; color:var(--muted); font-weight:800; }
+    .cnc-calc-out {
+      margin-top:10px; padding:10px 12px; border-radius:12px;
+      background:var(--surface-soft); border:1px solid var(--border);
+      font-size:12.5px; line-height:1.55;
+    }
+    .cnc-calc-out strong { color:var(--purple); }
+    .cnc-calc-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px; }
+    .cnc-calc-ref { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+    .cnc-calc-ref-block {
+      padding:10px 12px; border-radius:12px;
+      background:var(--surface-soft); border:1px solid var(--border);
+    }
+    .cnc-calc-ref-title {
+      font-size:11px; font-weight:900; text-transform:uppercase;
+      letter-spacing:0.04em; color:var(--purple); margin-bottom:5px;
+    }
+    .cnc-calc-formula code {
+      display:block; font-family:ui-monospace,Consolas,monospace;
+      font-size:12.5px; font-weight:800; color:var(--ink); white-space:pre-wrap;
+    }
+    .cnc-calc-example { margin:0 0 8px; font-size:12.5px; line-height:1.45; color:var(--ink); }
     .cnc-textarea {
       width:100%; min-height:150px; padding:11px 12px; border-radius:12px; box-sizing:border-box;
       border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink);
@@ -360,6 +488,233 @@ function injectAppStyles() {
   document.head.appendChild(style);
 }
 
+function parsePositiveNum(id) {
+  const raw = document.getElementById(id)?.value;
+  if (raw === undefined || raw === null || String(raw).trim() === '') return null;
+  const val = Number(raw);
+  return Number.isFinite(val) && val > 0 ? val : null;
+}
+
+function fmtNum(val, digits = 2) {
+  if (!Number.isFinite(val)) return '—';
+  return Number(val.toFixed(digits)).toString();
+}
+
+function renderCalculatorReferenceCard(tabId) {
+  const meta = CALCULATOR_TABS.find((t) => t.id === tabId);
+  if (!meta) return '';
+
+  const legendItems = meta.legend
+    .map(([sym, desc]) => `<li><code>${escapeHtml(sym)}</code> — ${escapeHtml(desc)}</li>`)
+    .join('');
+
+  return `
+    <div class="cnc-calc-ref">
+      <div class="cnc-calc-ref-block">
+        <div class="cnc-calc-ref-title">Формула</div>
+        <div class="cnc-calc-formula"><code>${escapeHtml(meta.formula)}</code></div>
+      </div>
+      <div class="cnc-calc-ref-block">
+        <div class="cnc-calc-ref-title">Что означают буквы и цифры</div>
+        <ul class="cnc-list">${legendItems}</ul>
+      </div>
+      <div class="cnc-calc-ref-block">
+        <div class="cnc-calc-ref-title">Пример</div>
+        <p class="cnc-calc-example">${escapeHtml(meta.example.text)}</p>
+        <button type="button" class="cnc-hint-btn" data-calc-example="${escapeHtml(meta.id)}">
+          Подставить пример в поля
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function bindMachinistCalculators() {
+  document.querySelectorAll('#calcModeTabs .cnc-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const mode = chip.dataset.calc || 'speeds';
+      document.querySelectorAll('#calcModeTabs .cnc-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
+      document.querySelectorAll('.cnc-calc-pane').forEach((pane) => {
+        pane.classList.toggle('is-hidden', pane.dataset.calcPane !== mode);
+      });
+    });
+  });
+
+  const calcSpeeds = () => {
+    const out = document.getElementById('calcSpeedsOut');
+    if (!out) return;
+    const vc = parsePositiveNum('calcVc');
+    const d = parsePositiveNum('calcD');
+    const fz = parsePositiveNum('calcFz');
+    const z = parsePositiveNum('calcZ');
+    const fnTurn = parsePositiveNum('calcFnTurn');
+
+    if (!vc || !d) {
+      out.innerHTML = 'Укажи скорость резания <strong>Vc</strong> и диаметр <strong>D</strong>.';
+      return;
+    }
+    const rpm = (1000 * vc) / (Math.PI * d);
+    const lines = [`<strong>n (об/мин):</strong> ${fmtNum(rpm, 0)} об/мин`];
+    if (fz && z) {
+      lines.push(`<strong>Подача фрезерования Fm:</strong> ${fmtNum(rpm * fz * z, 0)} мм/мин`);
+    }
+    if (fnTurn) {
+      lines.push(`<strong>Эквивалент подачи точения:</strong> ${fmtNum(rpm * fnTurn, 0)} мм/мин`);
+    }
+    out.innerHTML = lines.join('<br>');
+  };
+
+  ['calcVc', 'calcD', 'calcFz', 'calcZ', 'calcFnTurn'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', calcSpeeds);
+  });
+  calcSpeeds();
+
+  const calcDrill = () => {
+    const out = document.getElementById('calcDrillOut');
+    if (!out) return;
+    const d = parsePositiveNum('calcDrillD');
+    const angle = parsePositiveNum('calcDrillAngle') || 118;
+    const targetZ = parsePositiveNum('calcDrillTargetZ');
+
+    if (!d) {
+      out.innerHTML = 'Укажи диаметр сверла <strong>D</strong>.';
+      return;
+    }
+    const halfRad = ((angle / 2) * Math.PI) / 180;
+    const tanHalf = Math.tan(halfRad);
+    const coneExact = tanHalf > 0 ? d / (2 * tanHalf) : d * 0.3;
+    const lines = [
+      `<strong>Конус сверла (${fmtNum(angle, 1)}°):</strong> ${fmtNum(coneExact, 2)} мм (ориентир 0.3×D: ${fmtNum(d * 0.3, 2)} мм)`
+    ];
+    if (targetZ) {
+      lines.push(`<strong>Полная глубина (сквозное/конус):</strong> Z-${fmtNum(targetZ + coneExact, 2)} мм`);
+    }
+    out.innerHTML = lines.join('<br>');
+  };
+
+  ['calcDrillD', 'calcDrillAngle', 'calcDrillTargetZ'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', calcDrill);
+  });
+  calcDrill();
+
+  const calcThread = () => {
+    const out = document.getElementById('calcThreadOut');
+    if (!out) return;
+    const d = parsePositiveNum('calcThreadD');
+    const p = parsePositiveNum('calcThreadP');
+    if (!d || !p) {
+      out.innerHTML = 'Укажи наружный диаметр <strong>D</strong> и шаг <strong>P</strong>.';
+      return;
+    }
+    const hProfile = 0.866025 * p;
+    const minorHole = d - 1.0825 * p;
+    const g76Microns = Math.round(0.6495 * p * 1000);
+    out.innerHTML = [
+      `<strong>Высота профиля H:</strong> ${fmtNum(hProfile, 3)} мм`,
+      `<strong>Сверло под внутреннюю резьбу (D1):</strong> Ø${fmtNum(minorHole, 2)} мм`,
+      `<strong>Ориентир для G76 (P в мкм):</strong> P${g76Microns}`
+    ].join('<br>');
+  };
+
+  ['calcThreadD', 'calcThreadP'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', calcThread);
+  });
+  calcThread();
+
+  const calcTap = () => {
+    const out = document.getElementById('calcTapOut');
+    if (!out) return;
+    const d = parsePositiveNum('calcTapD');
+    const p = parsePositiveNum('calcTapP');
+    const vc = parsePositiveNum('calcTapVc') || 15;
+    if (!d || !p) {
+      out.innerHTML = 'Укажи диаметр резьбы <strong>D</strong> и шаг <strong>P</strong>.';
+      return;
+    }
+    const rpm = (1000 * vc) / (Math.PI * d);
+    out.innerHTML = [
+      `<strong>Обороты (при Vc=${fmtNum(vc, 1)} м/мин):</strong> ${fmtNum(rpm, 0)} об/мин`,
+      `<strong>Подача для G84:</strong> F${fmtNum(rpm * p, 1)} мм/мин`
+    ].join('<br>');
+  };
+
+  ['calcTapD', 'calcTapP', 'calcTapVc'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', calcTap);
+  });
+  calcTap();
+
+  const calcTaper = () => {
+    const out = document.getElementById('calcTaperOut');
+    if (!out) return;
+    const bigD = parsePositiveNum('calcTaperBigD');
+    const smallD = parsePositiveNum('calcTaperSmallD');
+    const length = parsePositiveNum('calcTaperL');
+    if (!bigD || !smallD || !length || bigD <= smallD) {
+      out.innerHTML = 'Укажи <strong>Dбольш &gt; Dмал</strong> и длину <strong>L</strong>.';
+      return;
+    }
+    const taper = (bigD - smallD) / length;
+    const halfAngleDeg = (Math.atan((bigD - smallD) / (2 * length)) * 180) / Math.PI;
+    out.innerHTML = [
+      `<strong>Конусность K:</strong> ${fmtNum(taper, 4)} (1:${fmtNum(1 / taper, 1)})`,
+      `<strong>Угол наклона (половинный):</strong> ${fmtNum(halfAngleDeg, 2)}°`
+    ].join('<br>');
+  };
+
+  ['calcTaperBigD', 'calcTaperSmallD', 'calcTaperL'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', calcTaper);
+  });
+  calcTaper();
+
+  const calcMrr = () => {
+    const out = document.getElementById('calcMrrOut');
+    if (!out) return;
+    const ae = parsePositiveNum('calcAe');
+    const ap = parsePositiveNum('calcAp');
+    const fm = parsePositiveNum('calcFm');
+    const ra = parsePositiveNum('calcRa');
+    const rTip = parsePositiveNum('calcTipR');
+
+    const lines = [];
+    if (ae && ap && fm) {
+      lines.push(`<strong>Съём металла Q:</strong> ${fmtNum((ae * ap * fm) / 1000, 2)} см³/мин`);
+    } else {
+      lines.push('Для <strong>Q</strong> укажи ae, ap и Fm.');
+    }
+    if (ra && rTip) {
+      lines.push(`<strong>Ориентир подачи по Ra:</strong> ${fmtNum(Math.sqrt(0.008 * ra * rTip), 3)} мм/об (или зуб)`);
+    }
+    out.innerHTML = lines.join('<br>');
+  };
+
+  ['calcAe', 'calcAp', 'calcFm', 'calcRa', 'calcTipR'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', calcMrr);
+  });
+  calcMrr();
+
+  const recomputeCallbacks = {
+    speeds: calcSpeeds,
+    drill: calcDrill,
+    thread: calcThread,
+    tap: calcTap,
+    taper: calcTaper,
+    mrr: calcMrr
+  };
+
+  document.querySelectorAll('[data-calc-example]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.dataset.calcExample;
+      const meta = CALCULATOR_TABS.find((t) => t.id === tabId);
+      if (!meta?.example?.values) return;
+      Object.entries(meta.example.values).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(val);
+      });
+      recomputeCallbacks[tabId]?.();
+    });
+  });
+}
+
 function analyzeUserGcode(code = '', drillDiameter = 0) {
   const raw = String(code || '').trim();
   if (!raw) {
@@ -373,7 +728,6 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
   const issues = [];
   const goods = [];
 
-  // Убираем комментарии, но сохраняем строки и номера кадров для понятного отчёта.
   const sourceLines = raw.split(/\r?\n/);
   const blocks = [];
 
@@ -399,7 +753,6 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
     const clean = codePart.toUpperCase().trim();
     if (!clean) return;
 
-    // Читаем слова G-кода без привязки к пробелам: G01Z0.F300 и G01 Z0 F300 равнозначны.
     const words = [];
     const wordRegex = /([A-Z])\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))/g;
     let match;
@@ -425,9 +778,6 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
     issues.push('Найдены десятичные запятые (например, 52,5). Для большинства систем ЧПУ в числах используют точку: 52.5.');
   }
 
-  // G00 не выполняет рабочее перемещение с подачей F. F в том же кадре
-  // не означает, что G00 превратился в G01; на разных стойках обработка F
-  // в таком кадре может отличаться, поэтому это справка, а не ошибка.
   blocks.forEach((block) => {
     const hasRapid = block.words.some((word) => word.letter === 'G' && Math.abs(word.value) < 0.000001);
     const feedWord = block.words.find((word) => word.letter === 'F');
@@ -439,7 +789,6 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
     }
   });
 
-  // Проверяем циклы по порядку: сохраняем первый кадр незакрытого цикла до G80.
   let activeCycleLine = null;
   blocks.forEach((block) => {
     const gCodes = block.words
@@ -458,7 +807,6 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
     issues.push(`Цикл сверления/резьбы включён (кадр ${activeCycleLine}), но после него не найден G80 для отмены цикла.`);
   }
 
-  // Аналогично проверяем коррекцию радиуса: сохраняем первый кадр G41/G42 до G40.
   let compensationLine = null;
   blocks.forEach((block) => {
     const gCodes = block.words
@@ -485,8 +833,6 @@ function analyzeUserGcode(code = '', drillDiameter = 0) {
     issues.push('Не найден M30 (конец программы). Если это полный текст управляющей программы, проверь завершение.');
   }
 
-  // Дополнительная подсказка о подаче: учитываем F в любом кадре,
-  // не приписывая её всем G00 в программе.
   const hasG01 = blocks.some((block) =>
     block.words.some((word) => word.letter === 'G' && Math.round(word.value * 100) / 100 === 1)
   );
@@ -592,6 +938,82 @@ function buildShell() {
         </div>
         <div id="codeAuditResult"></div>
       </div>
+
+      <div class="cnc-card" id="machinistCalculatorsCard">
+        <h3>Калькуляторы наладчика</h3>
+        <div class="cnc-calc-tabs" id="calcModeTabs">
+          <button type="button" class="cnc-chip is-active" data-calc="speeds">Режимы резания</button>
+          <button type="button" class="cnc-chip" data-calc="drill">Конус сверла</button>
+          <button type="button" class="cnc-chip" data-calc="thread">Метрическая резьба</button>
+          <button type="button" class="cnc-chip" data-calc="tap">Метчик G84</button>
+          <button type="button" class="cnc-chip" data-calc="taper">Конусность</button>
+          <button type="button" class="cnc-chip" data-calc="mrr">MRR и Ra</button>
+        </div>
+
+        <div class="cnc-calc-pane" data-calc-pane="speeds">
+          <div class="cnc-calc-grid">
+            <div class="cnc-field"><label for="calcVc">Vc (м/мин)</label><input type="number" id="calcVc" class="cnc-input" value="180" step="5" min="1"></div>
+            <div class="cnc-field"><label for="calcD">Ø D (мм)</label><input type="number" id="calcD" class="cnc-input" value="40" step="0.5" min="0.1"></div>
+            <div class="cnc-field"><label for="calcFz">fz (мм/зуб)</label><input type="number" id="calcFz" class="cnc-input" value="0.08" step="0.01" min="0"></div>
+            <div class="cnc-field"><label for="calcZ">Число зубьев z</label><input type="number" id="calcZ" class="cnc-input" value="4" step="1" min="1"></div>
+            <div class="cnc-field"><label for="calcFnTurn">fn токарка (мм/об)</label><input type="number" id="calcFnTurn" class="cnc-input" value="0.2" step="0.02" min="0"></div>
+          </div>
+          <div class="cnc-calc-out" id="calcSpeedsOut"></div>
+          ${renderCalculatorReferenceCard('speeds')}
+        </div>
+
+        <div class="cnc-calc-pane is-hidden" data-calc-pane="drill">
+          <div class="cnc-calc-grid">
+            <div class="cnc-field"><label for="calcDrillD">Ø сверла (мм)</label><input type="number" id="calcDrillD" class="cnc-input" value="10" step="0.5" min="0.1"></div>
+            <div class="cnc-field"><label for="calcDrillAngle">Угол при вершине (°)</label><input type="number" id="calcDrillAngle" class="cnc-input" value="118" step="1" min="60" max="180"></div>
+            <div class="cnc-field"><label for="calcDrillTargetZ">Глубина Z (необяз.)</label><input type="number" id="calcDrillTargetZ" class="cnc-input" placeholder="напр. 20" step="0.5" min="0"></div>
+          </div>
+          <div class="cnc-calc-out" id="calcDrillOut"></div>
+          ${renderCalculatorReferenceCard('drill')}
+        </div>
+
+        <div class="cnc-calc-pane is-hidden" data-calc-pane="thread">
+          <div class="cnc-calc-grid">
+            <div class="cnc-field"><label for="calcThreadD">Наружный Ø D (мм)</label><input type="number" id="calcThreadD" class="cnc-input" value="20" step="0.5" min="1"></div>
+            <div class="cnc-field"><label for="calcThreadP">Шаг P (мм)</label><input type="number" id="calcThreadP" class="cnc-input" value="1.5" step="0.25" min="0.2"></div>
+          </div>
+          <div class="cnc-calc-out" id="calcThreadOut"></div>
+          ${renderCalculatorReferenceCard('thread')}
+        </div>
+
+        <div class="cnc-calc-pane is-hidden" data-calc-pane="tap">
+          <div class="cnc-calc-grid">
+            <div class="cnc-field"><label for="calcTapD">Ø резьбы (мм)</label><input type="number" id="calcTapD" class="cnc-input" value="10" step="0.5" min="1"></div>
+            <div class="cnc-field"><label for="calcTapP">Шаг P (мм)</label><input type="number" id="calcTapP" class="cnc-input" value="1.5" step="0.25" min="0.2"></div>
+            <div class="cnc-field"><label for="calcTapVc">Vc (м/мин)</label><input type="number" id="calcTapVc" class="cnc-input" value="15" step="1" min="1"></div>
+          </div>
+          <div class="cnc-calc-out" id="calcTapOut"></div>
+          ${renderCalculatorReferenceCard('tap')}
+        </div>
+
+        <div class="cnc-calc-pane is-hidden" data-calc-pane="taper">
+          <div class="cnc-calc-grid">
+            <div class="cnc-field"><label for="calcTaperBigD">Большой Ø (мм)</label><input type="number" id="calcTaperBigD" class="cnc-input" value="44" step="0.5" min="0.1"></div>
+            <div class="cnc-field"><label for="calcTaperSmallD">Малый Ø (мм)</label><input type="number" id="calcTaperSmallD" class="cnc-input" value="28" step="0.5" min="0.1"></div>
+            <div class="cnc-field"><label for="calcTaperL">Длина L (мм)</label><input type="number" id="calcTaperL" class="cnc-input" value="30" step="0.5" min="0.1"></div>
+          </div>
+          <div class="cnc-calc-out" id="calcTaperOut"></div>
+          ${renderCalculatorReferenceCard('taper')}
+        </div>
+
+        <div class="cnc-calc-pane is-hidden" data-calc-pane="mrr">
+          <div class="cnc-calc-grid">
+            <div class="cnc-field"><label for="calcAe">ae (мм)</label><input type="number" id="calcAe" class="cnc-input" value="6" step="0.5" min="0.1"></div>
+            <div class="cnc-field"><label for="calcAp">ap (мм)</label><input type="number" id="calcAp" class="cnc-input" value="3" step="0.5" min="0.1"></div>
+            <div class="cnc-field"><label for="calcFm">Fm (мм/мин)</label><input type="number" id="calcFm" class="cnc-input" value="800" step="50" min="1"></div>
+            <div class="cnc-field"><label for="calcRa">Ra (мкм)</label><input type="number" id="calcRa" class="cnc-input" value="1.6" step="0.2" min="0.1"></div>
+            <div class="cnc-field"><label for="calcTipR">Радиус rε (мм)</label><input type="number" id="calcTipR" class="cnc-input" value="0.8" step="0.4" min="0.1"></div>
+          </div>
+          <div class="cnc-calc-out" id="calcMrrOut"></div>
+          ${renderCalculatorReferenceCard('mrr')}
+        </div>
+      </div>
+
       <div class="cnc-card">
         <h3>Оформление</h3>
         <div class="theme-pills">
@@ -612,7 +1034,7 @@ function buildShell() {
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>2.4</span></li>
+          <li>Версия <span>2.6</span></li>
         </ul>
       </div>
     </section>
@@ -678,6 +1100,8 @@ function buildShell() {
       setTimeout(() => { btn.textContent = prev; }, 1500);
     }
   });
+
+  bindMachinistCalculators();
 
   document.querySelectorAll('#tasks-mode-switch .cnc-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -1025,7 +1449,7 @@ function switchTab(tab) {
     setNotesView(notesView);
   } else if (tab === 'settings') {
     if (titleEl) titleEl.textContent = 'Профиль и настройки';
-    if (subEl) subEl.textContent = 'Проверка кода, тема и информация';
+    if (subEl) subEl.textContent = 'Проверка кода, калькуляторы и тема';
   }
 
   const btnMap = {
