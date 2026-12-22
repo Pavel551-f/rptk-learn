@@ -3,6 +3,7 @@ let currentCourseList = [];
 let examplesCatalog = [];
 let blueprintTrainer = [];
 let exampleFilter = 'turning'; // 'turning' | 'milling'
+let tasksMode = 'tasks'; // 'tasks' | 'blueprint'
 let trainerFilter = 'turning'; // 'turning' | 'milling'
 let activeTab = 'tests';
 let notesView = 'systems'; // 'systems' | 'courses' | 'detail'
@@ -83,20 +84,6 @@ function getDiagramSvg(name) {
         <text x="128" y="78" font-size="11" font-weight="800" fill="var(--green)">G01 — Резание по прямой (F)</text>
         <path d="M 24 110 A 45 25 0 0 1 115 110" fill="none" stroke="var(--blue)" stroke-width="3"/>
         <text x="128" y="110" font-size="11" font-weight="800" fill="var(--blue)">G02 / G03 — Дуга</text>
-      </svg>
-    `,
-    'turning-xz': `
-      <svg viewBox="0 0 340 140" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
-        <rect x="2" y="2" width="336" height="136" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
-        <rect x="24" y="34" width="32" height="72" rx="4" fill="#64748b"/>
-        <rect x="56" y="46" width="145" height="48" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
-        <line x1="16" y1="70" x2="295" y2="70" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="8 4 2 4"/>
-        <circle cx="201" cy="70" r="5" fill="#ef4444"/>
-        <text x="208" y="84" font-size="10" font-weight="900" fill="#ef4444">Z0 X0</text>
-        <line x1="201" y1="70" x2="280" y2="70" stroke="var(--blue)" stroke-width="2.5"/>
-        <text x="268" y="61" font-size="11" font-weight="900" fill="var(--blue)">+Z</text>
-        <line x1="201" y1="70" x2="201" y2="18" stroke="var(--green)" stroke-width="2.5"/>
-        <text x="208" y="26" font-size="11" font-weight="900" fill="var(--green)">+X (Ø)</text>
       </svg>
     `,
     'drawing-turning-shaft': `
@@ -189,6 +176,15 @@ function getDiagramSvg(name) {
         <circle cx="200" cy="57.4" r="5" fill="var(--purple)"/>
         <text x="180" y="170" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">6×Ø6.5 по Ø80 · Фланец Ø110</text>
       </svg>
+    `,
+    'drawing-milling-chamfer': `
+      <svg viewBox="0 0 360 180" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="356" height="176" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <polygon points="75,38 255,38 285,68 285,142 75,142" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <line x1="255" y1="38" x2="285" y2="68" stroke="var(--purple)" stroke-width="3"/>
+        <text x="292" y="34" font-size="10" font-weight="900" fill="var(--purple)">C2 (45°)</text>
+        <text x="180" y="162" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">Контур с фаской · G41/G42</text>
+      </svg>
     `
   };
   return diagrams[name] || '';
@@ -209,7 +205,6 @@ function injectAppStyles() {
       background:var(--surface); color:var(--ink); font-weight:800; font-size:12px; cursor:pointer;
     }
     .cnc-chip.is-active { background:var(--purple); border-color:var(--purple-dark); color:#fff; }
-    .cnc-section-title { margin:20px 0 8px; font-size:16px; font-weight:900; color:var(--ink); }
     .cnc-progress {
       height:7px; border-radius:999px; background:var(--surface-soft);
       border:1px solid var(--border); overflow:hidden; margin-bottom:12px;
@@ -341,19 +336,26 @@ function buildShell() {
       <div class="cnc-subtitle" id="tab-subtitle">Проверка знаний</div>
     </header>
     <section id="panel-tests" class="cnc-panel"></section>
-    <section id="panel-tasks" class="cnc-panel is-hidden"></section>
+    <section id="panel-tasks" class="cnc-panel is-hidden">
+      <div class="cnc-filter-row" id="tasks-mode-switch">
+        <button type="button" class="cnc-chip is-active" data-mode="tasks">Задачи</button>
+        <button type="button" class="cnc-chip" data-mode="blueprint">Тренажёр по чертежам</button>
+      </div>
+      <div id="tasks-list-wrap"></div>
+      <div id="blueprint-wrap" class="is-hidden">
+        <div class="cnc-filter-row" id="trainer-filters">
+          <button type="button" class="cnc-chip is-active" data-filter="turning">Токарные</button>
+          <button type="button" class="cnc-chip" data-filter="milling">Фрезерные</button>
+        </div>
+        <div id="blueprint-trainer"></div>
+      </div>
+    </section>
     <section id="panel-examples" class="cnc-panel is-hidden">
       <div class="cnc-filter-row" id="examples-filters">
         <button type="button" class="cnc-chip is-active" data-filter="turning">Токарные</button>
         <button type="button" class="cnc-chip" data-filter="milling">Фрезерные</button>
       </div>
       <div id="examples-list"></div>
-      <h2 class="cnc-section-title">Тренер чертежей</h2>
-      <div class="cnc-filter-row" id="trainer-filters">
-        <button type="button" class="cnc-chip is-active" data-filter="turning">Токарные</button>
-        <button type="button" class="cnc-chip" data-filter="milling">Фрезерные</button>
-      </div>
-      <div id="blueprint-trainer"></div>
     </section>
     <section id="panel-notes" class="cnc-panel is-hidden">
       <div id="notes-systems-view"></div>
@@ -388,7 +390,7 @@ function buildShell() {
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>2.1</span></li>
+          <li>Версия <span>2.2</span></li>
         </ul>
       </div>
     </section>
@@ -417,6 +419,17 @@ function buildShell() {
 
   document.getElementById('btnBackToSystems')?.addEventListener('click', () => renderNotesSystems());
   document.getElementById('btnBackToCourses')?.addEventListener('click', () => renderNotesCourses(selectedSystem));
+
+  document.querySelectorAll('#tasks-mode-switch .cnc-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      tasksMode = chip.dataset.mode || 'tasks';
+      document.querySelectorAll('#tasks-mode-switch .cnc-chip').forEach((c) => c.classList.toggle('is-active', c === chip));
+      document.getElementById('tasks-list-wrap')?.classList.toggle('is-hidden', tasksMode !== 'tasks');
+      document.getElementById('blueprint-wrap')?.classList.toggle('is-hidden', tasksMode !== 'blueprint');
+      if (tasksMode === 'blueprint') renderBlueprintTrainer(blueprintTrainer);
+      updateTasksSubtitle();
+    });
+  });
 
   document.querySelectorAll('#examples-filters .cnc-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -455,6 +468,20 @@ function buildShell() {
 
   initTheme();
   bindBottomDock();
+}
+
+function updateTasksSubtitle() {
+  const subEl = document.getElementById('tab-subtitle');
+  if (!subEl || activeTab !== 'tasks') return;
+  if (tasksMode === 'blueprint') {
+    const filtered = blueprintTrainer.filter((q) => q.machineType === trainerFilter);
+    const ok = filtered.filter((q) => userBlueprintAnswers[q.id] === q.answer).length;
+    subEl.textContent = `Тренажёр чертежей: ${ok} из ${filtered.length} решено`;
+  } else {
+    const tasks = currentCourse?.tasks || [];
+    const ok = tasks.filter((t) => userTaskAnswers[t.id] && evaluateTask(t, userTaskAnswers[t.id]).ok).length;
+    subEl.textContent = `Задачи: ${ok} из ${tasks.length} решено`;
+  }
 }
 
 function initTheme() {
@@ -671,6 +698,7 @@ function renderBlueprintTrainer(items = []) {
     card.className = `cnc-card ${picked === undefined ? '' : isCorrect ? 'is-solved' : 'is-failed'}`;
 
     const kind = item.machineType === 'milling' ? 'Фрезеровка' : 'Токарка';
+    const sys = String(item.system || 'FANUC/ISO').toUpperCase();
     const optionsHtml = (item.options || [])
       .map((opt, idx) => {
         let cls = 'cnc-option';
@@ -683,7 +711,7 @@ function renderBlueprintTrainer(items = []) {
       .join('');
 
     card.innerHTML = `
-      <div class="cnc-meta-badge">Чертёж · ${kind}</div>
+      <div class="cnc-meta-badge">Чертёж · ${kind} · ${escapeHtml(sys)}</div>
       <h3>${escapeHtml(item.title || '')}</h3>
       ${item.diagram ? getDiagramSvg(item.diagram) : ''}
       <p style="font-size:13px; margin:6px 0 10px; line-height:1.45;">${escapeHtml(item.prompt || '')}</p>
@@ -704,6 +732,7 @@ function renderBlueprintTrainer(items = []) {
       btn.addEventListener('click', () => {
         userBlueprintAnswers[item.id] = Number(btn.dataset.idx);
         renderBlueprintTrainer(items);
+        updateTasksSubtitle();
       });
     });
 
@@ -726,15 +755,13 @@ function switchTab(tab) {
     if (titleEl) titleEl.textContent = currentCourse?.title || 'Тесты';
     if (subEl) subEl.textContent = `Тесты: ${ok} из ${tests.length} правильно`;
   } else if (tab === 'tasks') {
-    const tasks = currentCourse?.tasks || [];
-    const ok = tasks.filter((t) => userTaskAnswers[t.id] && evaluateTask(t, userTaskAnswers[t.id]).ok).length;
-    if (titleEl) titleEl.textContent = currentCourse?.title || 'Задачи';
-    if (subEl) subEl.textContent = `Задачи: ${ok} из ${tasks.length} решено`;
+    if (titleEl) titleEl.textContent = tasksMode === 'blueprint' ? 'Тренажёр по чертежам' : (currentCourse?.title || 'Задачи');
+    updateTasksSubtitle();
+    if (tasksMode === 'blueprint') renderBlueprintTrainer(blueprintTrainer);
   } else if (tab === 'examples') {
     if (titleEl) titleEl.textContent = 'Примеры и чертежи';
-    if (subEl) subEl.textContent = 'Размеры, техтребования, УП и тренер чертежей';
+    if (subEl) subEl.textContent = 'Размеры, техтребования и УП';
     renderExamples(examplesCatalog);
-    renderBlueprintTrainer(blueprintTrainer);
   } else if (tab === 'notes') {
     setNotesView(notesView);
   } else if (tab === 'settings') {
@@ -849,7 +876,7 @@ function evaluateTask(task, rawInput) {
 }
 
 function renderTasks(tasks = []) {
-  const tasksEl = document.getElementById('panel-tasks');
+  const tasksEl = document.getElementById('tasks-list-wrap');
   if (!tasksEl) return;
   if (!tasks.length) {
     tasksEl.innerHTML = '<div class="cnc-card">Задачи для этого раздела скоро появятся.</div>';
@@ -896,11 +923,7 @@ function renderTasks(tasks = []) {
       card.classList.toggle('is-failed', !result.ok && Boolean(val));
       feedback.className = result.ok ? 'cnc-feedback ok' : 'cnc-feedback err';
       feedback.textContent = result.message;
-      if (activeTab === 'tasks') {
-        const ok = tasks.filter((t) => userTaskAnswers[t.id] && evaluateTask(t, userTaskAnswers[t.id]).ok).length;
-        const subEl = document.getElementById('tab-subtitle');
-        if (subEl) subEl.textContent = `Задачи: ${ok} из ${tasks.length} решено`;
-      }
+      updateTasksSubtitle();
     };
 
     if (savedVal) runCheck();
