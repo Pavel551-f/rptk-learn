@@ -86,6 +86,19 @@ function getDiagramSvg(name) {
         <text x="128" y="110" font-size="11" font-weight="800" fill="var(--blue)">G02 / G03 — Дуга</text>
       </svg>
     `,
+    'drill-cone': `
+      <svg viewBox="0 0 340 145" width="100%" style="max-width:340px; height:auto; display:block; margin:10px auto;">
+        <rect x="2" y="2" width="336" height="141" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
+        <rect x="45" y="72" width="250" height="44" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/>
+        <polygon points="145,20 195,20 195,88 170,116 145,88" fill="#e2e8f0" stroke="var(--blue)" stroke-width="2"/>
+        <line x1="120" y1="88" x2="220" y2="88" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="120" y1="116" x2="220" y2="116" stroke="var(--purple)" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="235" y="92" font-size="10" font-weight="800" fill="#ef4444">Z (отв.)</text>
+        <text x="235" y="118" font-size="10" font-weight="800" fill="var(--purple)">+ 0.3 × D</text>
+        <text x="170" y="54" text-anchor="middle" font-size="11" font-weight="900" fill="var(--ink)">D</text>
+        <text x="170" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="var(--muted)">Компенсация конуса сверла (118°)</text>
+      </svg>
+    `,
     'drawing-turning-shaft': `
       <svg viewBox="0 0 360 175" width="100%" style="max-width:360px; height:auto; display:block; margin:10px auto;">
         <rect x="2" y="2" width="356" height="171" rx="12" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.5"/>
@@ -268,13 +281,25 @@ function injectAppStyles() {
       flex:1; min-width:180px; padding:10px 12px; border-radius:12px;
       border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink); font:inherit; font-weight:700;
     }
+    .cnc-textarea {
+      width:100%; min-height:150px; padding:11px 12px; border-radius:12px; box-sizing:border-box;
+      border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink);
+      font-family:ui-monospace,Consolas,monospace; font-size:12.5px; line-height:1.45; resize:vertical;
+    }
     .cnc-btn {
       padding:10px 16px; border-radius:12px; border:0; background:var(--green); color:#fff;
       font-weight:900; cursor:pointer; box-shadow:0 3px 0 var(--green-dark);
     }
+    .cnc-btn-secondary {
+      padding:10px 14px; border-radius:12px; border:1.5px solid var(--border);
+      background:var(--surface-soft); color:var(--ink); font-weight:800; cursor:pointer;
+    }
     .cnc-feedback { margin-top:8px; font-size:12.5px; font-weight:800; }
     .cnc-feedback.ok, .cnc-feedback .ok { color:var(--green); }
     .cnc-feedback.err, .cnc-feedback .err { color:var(--red); }
+    .cnc-audit-list { margin:10px 0 0; padding-left:18px; font-size:12.5px; line-height:1.5; }
+    .cnc-audit-list li.warn { color:var(--red); font-weight:700; }
+    .cnc-audit-list li.ok { color:var(--green); font-weight:700; }
     .cnc-task-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
     .cnc-hint-btn {
       padding:6px 11px; border-radius:10px; border:1.5px solid var(--border);
@@ -335,6 +360,46 @@ function injectAppStyles() {
   document.head.appendChild(style);
 }
 
+function analyzeUserGcode(code = '', drillDiameter = 0) {
+  const raw = String(code || '').trim();
+  if (!raw) return { issues: ['Вставь фрагмент G-кода перед проверкой.'], goods: [], report: '' };
+
+  const issues = [];
+  const goods = [];
+  const upper = raw.toUpperCase();
+
+  if (/\d,\d/.test(upper)) issues.push('Найдены запятые в числах (например, 52,5) — для ЧПУ обычно нужна точка.');
+  if (/\bG00\b/i.test(upper) && /\bF\d/i.test(upper)) issues.push('Есть G00 с подачей F — проверь, не планировалось ли рабочее резание G01.');
+  if (/\b(G73|G81|G83|G84)\b/i.test(upper) && !/\bG80\b/i.test(upper)) issues.push('Включён цикл сверления/резьбы, но не виден отменяющий код G80.');
+  if (/\b(G41|G42)\b/i.test(upper) && !/\bG40\b/i.test(upper)) issues.push('Включена коррекция радиуса G41/G42, но нет отмены G40.');
+  if (!/\bM30\b/i.test(upper)) issues.push('Нет M30 (конец программы) — если это полный текст, проверь завершение.');
+
+  if (drillDiameter > 0) {
+    const zMatch = upper.match(/\bZ(-?\d+(?:\.\d+)?)/);
+    const cone = Number((drillDiameter * 0.3).toFixed(2));
+    if (zMatch) {
+      const zVal = Math.abs(Number(zMatch[1]));
+      const calcTotal = Number((zVal + cone).toFixed(2));
+      goods.push(`По формуле сверла Ø${drillDiameter}: надбавка ≈ ${cone} мм (ориентир по глубине Z: Z-${calcTotal}).`);
+    } else {
+      goods.push(`По формуле сверла Ø${drillDiameter}: надбавка конуса ≈ ${cone} мм.`);
+    }
+  }
+
+  if (!issues.length) goods.push('Явных синтаксических ловушек не найдено.');
+
+  const report = [
+    'Проверка G-кода (профиль):',
+    ...issues.map((i) => `- ОШИБКА/ВНИМАНИЕ: ${i}`),
+    ...goods.map((g) => `- ОК/СПРАВКА: ${g}`),
+    '',
+    'Код:',
+    raw
+  ].join('\n');
+
+  return { issues, goods, report };
+}
+
 function buildShell() {
   injectAppStyles();
   const root = document.getElementById('appContainer') || document.body;
@@ -380,6 +445,19 @@ function buildShell() {
       </div>
     </section>
     <section id="panel-settings" class="cnc-panel is-hidden">
+      <div class="cnc-card" id="codeCheckerCard">
+        <h3>Проверить код</h3>
+        <p style="font-size:12.5px; color:var(--muted); margin:0 0 8px;">
+          Вставь свой G-код с пары — проверим базовые ошибки и скопируем отчёт для глубокой проверки в чате.
+        </p>
+        <textarea id="userCodeInput" class="cnc-textarea" placeholder="Например:&#10;G73 X-30. Y20. Z-10. R4. Q3. F100. M8;&#10;G80;"></textarea>
+        <div class="cnc-check-row">
+          <input type="number" id="drillDiameterInput" class="cnc-input" placeholder="Ø сверла (необяз., напр. 8)" step="0.5" min="0">
+          <button type="button" class="cnc-btn" id="btnCheckUserCode">Проверить код</button>
+          <button type="button" class="cnc-btn-secondary" id="btnCopyAuditReport">Копировать отчёт</button>
+        </div>
+        <div id="codeAuditResult"></div>
+      </div>
       <div class="cnc-card">
         <h3>Оформление</h3>
         <div class="theme-pills">
@@ -400,7 +478,7 @@ function buildShell() {
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>2.3</span></li>
+          <li>Версия <span>2.4</span></li>
         </ul>
       </div>
     </section>
@@ -429,6 +507,43 @@ function buildShell() {
 
   document.getElementById('btnBackToSystems')?.addEventListener('click', () => renderNotesSystems());
   document.getElementById('btnBackToCourses')?.addEventListener('click', () => renderNotesCourses(selectedSystem));
+
+  let lastAuditReport = '';
+  document.getElementById('btnCheckUserCode')?.addEventListener('click', () => {
+    const codeVal = document.getElementById('userCodeInput')?.value || '';
+    const dVal = Number(document.getElementById('drillDiameterInput')?.value || 0);
+    const res = analyzeUserGcode(codeVal, dVal);
+    lastAuditReport = res.report;
+    const out = document.getElementById('codeAuditResult');
+    if (!out) return;
+    const lines = [
+      ...(res.issues || []).map((t) => `<li class="warn">${escapeHtml(t)}</li>`),
+      ...(res.goods || []).map((t) => `<li class="ok">${escapeHtml(t)}</li>`)
+    ];
+    out.innerHTML = `<ul class="cnc-audit-list">${lines.join('')}</ul>`;
+  });
+
+  document.getElementById('btnCopyAuditReport')?.addEventListener('click', async () => {
+    const codeVal = document.getElementById('userCodeInput')?.value || '';
+    const dVal = Number(document.getElementById('drillDiameterInput')?.value || 0);
+    const text = lastAuditReport || analyzeUserGcode(codeVal, dVal).report;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    const btn = document.getElementById('btnCopyAuditReport');
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = 'Скопировано';
+      setTimeout(() => { btn.textContent = prev; }, 1500);
+    }
+  });
 
   document.querySelectorAll('#tasks-mode-switch .cnc-chip').forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -775,8 +890,8 @@ function switchTab(tab) {
   } else if (tab === 'notes') {
     setNotesView(notesView);
   } else if (tab === 'settings') {
-    if (titleEl) titleEl.textContent = 'Настройки';
-    if (subEl) subEl.textContent = 'Параметры и информация';
+    if (titleEl) titleEl.textContent = 'Профиль и настройки';
+    if (subEl) subEl.textContent = 'Проверка кода, тема и информация';
   }
 
   const btnMap = {
