@@ -1179,8 +1179,7 @@ function renderSystemNotesCards(systemId) {
   const sys = systemsMeta.find((s) => s.id === systemId);
   const notes = Array.isArray(sys?.notes) ? sys.notes : [];
   if (!notes.length) {
-    container.innerHTML =
-      '<div class="cnc-card">Конспект стойки не загрузился или пуст. Проверь <code>courses/systems-fanuc.json</code> и его JSON-синтаксис.</div>';
+    container.innerHTML = '';
     return;
   }
   container.innerHTML = notes
