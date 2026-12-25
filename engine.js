@@ -6,8 +6,14 @@ let exampleFilter = 'turning'; // 'turning' | 'milling'
 let tasksMode = 'tasks'; // 'tasks' | 'blueprint'
 let trainerFilter = 'turning'; // 'turning' | 'milling'
 let activeTab = 'tests';
-let notesView = 'systems'; // 'systems' | 'courses' | 'detail'
+let notesView = 'systems'; // 'systems' | 'courses' | 'detail' | 'english'
 let selectedSystem = 'fanuc';
+let englishSection = 'vocab'; // 'vocab' | 'builder' | 'qa'
+let englishTopic = 'all'; // 'all' | 'turning' | 'milling' | 'metrology' | 'setup'
+let activeBuilderId = null;
+let builderPickedWords = {};
+let userVocabKnown = {};
+let userQaAnswers = {};
 const BUILD_TAG = String(Date.now());
 const userTaskAnswers = {};
 const userTestAnswers = {};
@@ -17,6 +23,165 @@ let systemsMeta = [
   { id: 'fanuc', title: 'FANUC', subtitle: 'Стойки Fanuc', notes: [] },
   { id: 'iso', title: 'ISO', subtitle: 'Стандарт ISO 6983', notes: [] }
 ];
+
+const ENGLISH_MECH_DATA = {
+  vocab: [
+    {
+      id: 'v1',
+      topic: 'turning',
+      en: 'chuck',
+      ipa: '/tʃʌk/',
+      ru: 'патрон (токарный)',
+      exampleEn: 'Clamp the workpiece firmly in the three-jaw chuck.',
+      exampleRu: 'Надёжно зажми заготовку в трёхкулачковом патроне.'
+    },
+    {
+      id: 'v2',
+      topic: 'turning',
+      en: 'tailstock',
+      ipa: '/ˈteɪl.stɒk/',
+      ru: 'задняя бабка',
+      exampleEn: 'Support a long shaft with the live center in the tailstock.',
+      exampleRu: 'Подопри длинный вал вращающимся центром задней бабки.'
+    },
+    {
+      id: 'v3',
+      topic: 'turning',
+      en: 'boring bar',
+      ipa: '/ˈbɔː.rɪŋ bɑːr/',
+      ru: 'расточной резец / борштанга',
+      exampleEn: 'Use a carbide boring bar to finish the internal diameter.',
+      exampleRu: 'Используй твердосплавную борштангу для чистового внутреннего диаметра.'
+    },
+    {
+      id: 'v4',
+      topic: 'milling',
+      en: 'end mill',
+      ipa: '/ˈend mɪl/',
+      ru: 'концевая фреза',
+      exampleEn: 'A four-flute end mill gives a smoother slot wall.',
+      exampleRu: 'Четырёхпёрая концевая фреза даёт более чистую стенку паза.'
+    },
+    {
+      id: 'v5',
+      topic: 'milling',
+      en: 'climb milling',
+      ipa: '/klaɪm ˈmɪl.ɪŋ/',
+      ru: 'попутное фрезерование',
+      exampleEn: 'Prefer climb milling when the machine has no backlash.',
+      exampleRu: 'Предпочитай попутное фрезерование, если у станка нет люфта.'
+    },
+    {
+      id: 'v6',
+      topic: 'metrology',
+      en: 'tolerance',
+      ipa: '/ˈtɒl.ər.əns/',
+      ru: 'допуск',
+      exampleEn: 'The bearing journal must stay within a plus-minus 0.02 mm tolerance.',
+      exampleRu: 'Шейка под подшипник должна быть в допуске ±0.02 мм.'
+    },
+    {
+      id: 'v7',
+      topic: 'metrology',
+      en: 'surface roughness',
+      ipa: '/ˈsɜː.fɪs ˈrʌf.nəs/',
+      ru: 'шероховатость поверхности (Ra)',
+      exampleEn: 'Surface roughness Ra 1.6 requires a smaller nose radius feed.',
+      exampleRu: 'Шероховатость Ra 1.6 требует меньшей подачи под радиус пластины.'
+    },
+    {
+      id: 'v8',
+      topic: 'setup',
+      en: 'datum / work offset',
+      ipa: '/ˈdeɪ.təm/',
+      ru: 'база / смещение нуля детали (G54)',
+      exampleEn: 'Touch off X and Z to set the G54 work offset.',
+      exampleRu: 'Привяжи X и Z, чтобы задать смещение нуля детали G54.'
+    },
+    {
+      id: 'v9',
+      topic: 'setup',
+      en: 'coolant',
+      ipa: '/ˈkuː.lənt/',
+      ru: 'СОЖ (смазочно-охлаждающая жидкость)',
+      exampleEn: 'Turn on through-spindle coolant before deep drilling.',
+      exampleRu: 'Включи подачу СОЖ через шпиндель перед глубоким сверлением.'
+    },
+    {
+      id: 'v10',
+      topic: 'setup',
+      en: 'chip evacuation',
+      ipa: '/tʃɪp ɪˌvækjʊˈeɪʃən/',
+      ru: 'стружкоудаление',
+      exampleEn: 'Peck drilling improves chip evacuation in stainless steel.',
+      exampleRu: 'Сверление с выводом стружки улучшает стружкоудаление в нержавейке.'
+    }
+  ],
+  builders: [
+    {
+      id: 'b1',
+      topic: 'setup',
+      ru: 'Сначала проверь вылет инструмента и смещение нуля G54.',
+      words: ['First,', 'check', 'tool overhang', 'and', 'the G54', 'work offset.'],
+      answer: 'First, check tool overhang and the G54 work offset.'
+    },
+    {
+      id: 'b2',
+      topic: 'metrology',
+      ru: 'После чистового прохода измерь диаметр микрометром.',
+      words: ['After', 'the finishing pass,', 'measure', 'the diameter', 'with a micrometer.'],
+      answer: 'After the finishing pass, measure the diameter with a micrometer.'
+    },
+    {
+      id: 'b3',
+      topic: 'turning',
+      ru: 'Уменьши подачу, чтобы избежать вибрации при расточке.',
+      words: ['Reduce', 'the feed rate', 'to avoid', 'chatter', 'during boring.'],
+      answer: 'Reduce the feed rate to avoid chatter during boring.'
+    },
+    {
+      id: 'b4',
+      topic: 'milling',
+      ru: 'Включи СОЖ перед запуском цикла глубокого сверления.',
+      words: ['Turn on', 'the coolant', 'before starting', 'the peck drilling', 'cycle.'],
+      answer: 'Turn on the coolant before starting the peck drilling cycle.'
+    }
+  ],
+  qa: [
+    {
+      id: 'q1',
+      topic: 'setup',
+      questionEn: 'How do you verify a CNC program before the first cut?',
+      ruHint: 'Упомяни single block (покадровый режим), feed rate override (коррекцию подачи) и distance-to-go.',
+      keywords: ['single block', 'override', 'offset', 'dry run', 'check'],
+      sampleEn: 'I run it in single block with low feed rate override and verify the offsets and distance-to-go.'
+    },
+    {
+      id: 'q2',
+      topic: 'turning',
+      questionEn: 'Why do you use constant surface speed (G96) on a lathe?',
+      ruHint: 'Упомяни постоянную скорость резания и качество поверхности при изменении диаметра.',
+      keywords: ['constant', 'surface', 'speed', 'diameter', 'finish'],
+      sampleEn: 'It keeps cutting speed constant as the diameter changes, which improves surface finish and tool life.'
+    },
+    {
+      id: 'q3',
+      topic: 'metrology',
+      questionEn: 'What do you do if a bore is slightly undersize after finishing?',
+      ruHint: 'Упомяни корректор инструмента (wear offset) и повторный замер.',
+      keywords: ['wear', 'offset', 'compensate', 'measure', 'recheck'],
+      sampleEn: 'I adjust the tool wear offset slightly, take a spring pass if needed, and recheck with a bore gauge.'
+    },
+    {
+      id: 'q4',
+      topic: 'milling',
+      questionEn: 'When is climb milling preferred over conventional milling?',
+      ruHint: 'Упомяни люфт (backlash), стойкость кромки и чистоту поверхности.',
+      keywords: ['backlash', 'surface', 'tool life', 'edge', 'rigid'],
+      sampleEn: 'On rigid machines without backlash, climb milling gives better surface finish and longer tool life.'
+    }
+  ]
+};
 
 const CALCULATOR_TABS = [
   {
@@ -140,6 +305,19 @@ function escapeHtml(str = '') {
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+}
+
+function speakEnglish(text = '') {
+  if (!('speechSynthesis' in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  } catch {
+    // Игнорируем ограничения браузера по озвучке
+  }
 }
 
 function highlightGcode(code = '') {
@@ -349,11 +527,9 @@ function getDiagramSvg(name) {
             <stop offset="100%" stop-color="#151d30"/>
           </linearGradient>
         </defs>
-
         <rect x="10" y="10" width="900" height="540" rx="22" fill="url(#s840Bg)" stroke="#7c4dff" stroke-width="2"/>
         <text x="34" y="44" fill="#f3e8ff" font-family="system-ui, sans-serif" font-size="20" font-weight="700">SINUMERIK 840D SLIMline — CTX 310 ecoline (схема зон)</text>
         <text x="34" y="66" fill="#b8a8d8" font-family="system-ui, sans-serif" font-size="13">1. Экран и софт-клавиши · 2. Питание / E-Stop / Маховик · 3. Клавиатура · 4. MENU SELECT · 5. Режимы и пуск · 6. Органы станка</text>
-
         <rect x="34" y="86" width="360" height="270" rx="14" fill="url(#s840Screen)" stroke="#64b5f6" stroke-width="2"/>
         <rect x="48" y="100" width="276" height="218" rx="8" fill="#101726" stroke="#3b5998" stroke-width="1"/>
         <text x="60" y="124" fill="#90caf9" font-family="monospace" font-size="13" font-weight="700">JOG / AUTO  |  G54</text>
@@ -367,7 +543,6 @@ function getDiagramSvg(name) {
         <text x="214" y="340" fill="#e3f2fd" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">Нижние софт-клавиши и строка состояния</text>
         <circle cx="52" cy="100" r="14" fill="#7c4dff"/>
         <text x="52" y="105" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">1</text>
-
         <rect x="34" y="374" width="360" height="154" rx="14" fill="#221936" stroke="#ef5350" stroke-width="1.8"/>
         <circle cx="52" cy="390" r="14" fill="#7c4dff"/>
         <text x="52" y="395" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">2</text>
@@ -382,7 +557,6 @@ function getDiagramSvg(name) {
         <text x="302" y="432" fill="#f3e8ff" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Подача / Обороты</text>
         <text x="302" y="454" fill="#d1c4e9" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">Коррекция % и</text>
         <text x="302" y="472" fill="#d1c4e9" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">ограничение подачи</text>
-
         <rect x="414" y="86" width="472" height="168" rx="14" fill="#221936" stroke="#9575cd" stroke-width="1.8"/>
         <circle cx="432" cy="102" r="14" fill="#7c4dff"/>
         <text x="432" y="107" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">3</text>
@@ -394,7 +568,6 @@ function getDiagramSvg(name) {
         <text x="818" y="153" fill="#1e162e" font-family="system-ui, sans-serif" font-size="13" font-weight="800" text-anchor="middle">INPUT</text>
         <rect x="766" y="184" width="104" height="52" rx="8" fill="#3a2c59" stroke="#7c4dff"/>
         <text x="818" y="215" fill="#f3e8ff" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">SELECT</text>
-
         <rect x="414" y="272" width="228" height="256" rx="14" fill="#221936" stroke="#4dd0e1" stroke-width="1.8"/>
         <circle cx="432" cy="288" r="14" fill="#7c4dff"/>
         <text x="432" y="293" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">4</text>
@@ -406,7 +579,6 @@ function getDiagramSvg(name) {
         <text x="528" y="420" fill="#81d4fa" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Крестик + SELECT</text>
         <text x="528" y="446" fill="#e1f5fe" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">↑ ↓ ← → по полям и строкам</text>
         <text x="528" y="470" fill="#e1f5fe" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">PgUp / PgDn · выбор значений</text>
-
         <rect x="658" y="272" width="228" height="122" rx="14" fill="#221936" stroke="#66bb6a" stroke-width="1.8"/>
         <circle cx="676" cy="288" r="14" fill="#7c4dff"/>
         <text x="676" y="293" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">5</text>
@@ -416,7 +588,6 @@ function getDiagramSvg(name) {
         <text x="722" y="363" fill="#ffffff" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">NC START</text>
         <rect x="778" y="338" width="92" height="40" rx="8" fill="#c62828"/>
         <text x="824" y="363" fill="#ffffff" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">NC STOP</text>
-
         <rect x="658" y="408" width="228" height="120" rx="14" fill="#221936" stroke="#ffb74d" stroke-width="1.8"/>
         <circle cx="676" cy="424" r="14" fill="#7c4dff"/>
         <text x="676" y="429" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">6</text>
@@ -535,7 +706,7 @@ function injectAppStyles() {
     }
     .cnc-calc-example { margin:0 0 8px; font-size:12.5px; line-height:1.45; color:var(--ink); }
     .cnc-textarea {
-      width:100%; min-height:150px; padding:11px 12px; border-radius:12px; box-sizing:border-box;
+      width:100%; min-height:120px; padding:11px 12px; border-radius:12px; box-sizing:border-box;
       border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink);
       font-family:ui-monospace,Consolas,monospace; font-size:12.5px; line-height:1.45; resize:vertical;
     }
@@ -609,6 +780,20 @@ function injectAppStyles() {
       border:1.5px solid var(--border); background:var(--surface-soft); color:var(--ink);
       border-radius:10px; padding:6px 10px; font-weight:900; cursor:pointer;
     }
+    .cnc-word-bank { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0; }
+    .cnc-word-btn {
+      padding:7px 11px; border-radius:10px; border:1.5px solid var(--border);
+      background:var(--surface-soft); color:var(--ink); font-weight:800; font-size:12.5px; cursor:pointer;
+    }
+    .cnc-word-btn.is-used { opacity:0.4; }
+    .cnc-sentence-box {
+      min-height:44px; padding:10px 12px; border-radius:12px;
+      border:1.5px dashed var(--border); background:var(--surface-soft);
+      font-size:13.5px; font-weight:800; line-height:1.45;
+    }
+    .cnc-vocab-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .cnc-vocab-en { font-size:18px; font-weight:900; color:var(--purple); }
+    .cnc-vocab-ipa { font-size:12.5px; color:var(--muted); font-family:ui-monospace,Consolas,monospace; }
   `;
   document.head.appendChild(style);
 }
@@ -707,7 +892,7 @@ function bindMachinistCalculators() {
     const lines = [
       `<strong>Конус сверла (${fmtNum(angle, 1)}°):</strong> ${fmtNum(coneExact, 2)} мм (ориентир 0.3×D: ${fmtNum(d * 0.3, 2)} мм)`
     ];
-    if (targetZ) lines.push(`<strong>Полная глубина (сквозное/конус):</strong> Z-${fmtNum(targetZ + coneExact, 2)} мм`);
+    if (targetZ) lines.push(`<strong>Полная глубина (сквозное/конус):</strong> Z−${fmtNum(targetZ + coneExact, 2)} мм`);
     out.innerHTML = lines.join('<br>');
   };
 
@@ -962,6 +1147,10 @@ function buildShell() {
         <button type="button" class="cnc-back-btn" id="btnBackToCourses">← Назад к списку</button>
         <div id="theory-container"></div>
       </div>
+      <div id="notes-english-view" class="is-hidden">
+        <button type="button" class="cnc-back-btn" id="btnBackFromEnglish">← Назад к стойкам</button>
+        <div id="english-app-container"></div>
+      </div>
     </section>
     <section id="panel-settings" class="cnc-panel is-hidden">
       <div class="cnc-card" id="codeCheckerCard">
@@ -1067,10 +1256,10 @@ function buildShell() {
       <div class="cnc-card">
         <h3>О приложении</h3>
         <ul class="about-list">
-          <li>Раздел <span>G-код, примеры и чертежи</span></li>
+          <li>Раздел <span>G-код, примеры, чертежи и English</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO / SINUMERIK 840D</span></li>
-          <li>Версия <span>2.9</span></li>
+          <li>Версия <span>3.0</span></li>
         </ul>
       </div>
     </section>
@@ -1099,6 +1288,7 @@ function buildShell() {
 
   document.getElementById('btnBackToSystems')?.addEventListener('click', () => renderNotesSystems());
   document.getElementById('btnBackToCourses')?.addEventListener('click', () => renderNotesCourses(selectedSystem));
+  document.getElementById('btnBackFromEnglish')?.addEventListener('click', () => renderNotesSystems());
 
   let lastAuditReport = '';
   document.getElementById('btnCheckUserCode')?.addEventListener('click', () => {
@@ -1219,12 +1409,13 @@ function setNotesView(view) {
   document.getElementById('notes-systems-view')?.classList.toggle('is-hidden', view !== 'systems');
   document.getElementById('notes-courses-view')?.classList.toggle('is-hidden', view !== 'courses');
   document.getElementById('notes-detail-view')?.classList.toggle('is-hidden', view !== 'detail');
+  document.getElementById('notes-english-view')?.classList.toggle('is-hidden', view !== 'english');
 
   const titleEl = document.getElementById('course-title');
   const subEl = document.getElementById('tab-subtitle');
   if (view === 'systems') {
     if (titleEl) titleEl.textContent = 'Конспекты';
-    if (subEl) subEl.textContent = 'Выбери стойку или станок';
+    if (subEl) subEl.textContent = 'Выбери стойку или английский для машиностроения';
   } else if (view === 'courses') {
     const sys = systemsMeta.find((s) => s.id === selectedSystem);
     if (titleEl) titleEl.textContent = sys ? sys.title : 'Конспекты';
@@ -1232,8 +1423,214 @@ function setNotesView(view) {
   } else if (view === 'detail') {
     if (titleEl && currentCourse?.title) titleEl.textContent = currentCourse.title;
     if (subEl) subEl.textContent = 'Справочник и схемы';
+  } else if (view === 'english') {
+    if (titleEl) titleEl.textContent = 'English · Машиностроение';
+    if (subEl) subEl.textContent = 'Слова, сборка фраз и ответы на вопросы';
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderEnglishModule() {
+  setNotesView('english');
+  const container = document.getElementById('english-app-container');
+  if (!container) return;
+
+  const topics = [
+    ['all', 'Все темы'],
+    ['turning', 'Токарка'],
+    ['milling', 'Фрезеровка'],
+    ['metrology', 'Измерения'],
+    ['setup', 'Наладка']
+  ];
+
+  const sections = [
+    ['vocab', 'Слова и термины'],
+    ['builder', 'Составление фраз'],
+    ['qa', 'Ответы (Q&A)']
+  ];
+
+  const knownCount = ENGLISH_MECH_DATA.vocab.filter((v) => userVocabKnown[v.id]).length;
+
+  let bodyHtml = '';
+  if (englishSection === 'vocab') {
+    const items = ENGLISH_MECH_DATA.vocab.filter((v) => englishTopic === 'all' || v.topic === englishTopic);
+    bodyHtml = `
+      <div class="cnc-subtitle" style="margin-bottom:6px;">Выучено терминов: ${knownCount} из ${ENGLISH_MECH_DATA.vocab.length}</div>
+      <div class="cnc-progress"><span style="width:${Math.round((knownCount / ENGLISH_MECH_DATA.vocab.length) * 100)}%"></span></div>
+      ${items
+        .map((v) => {
+          const isKnown = Boolean(userVocabKnown[v.id]);
+          return `
+            <article class="cnc-card ${isKnown ? 'is-solved' : ''}">
+              <div class="cnc-vocab-top">
+                <div class="cnc-vocab-en">${escapeHtml(v.en)}</div>
+                <div class="cnc-vocab-ipa">${escapeHtml(v.ipa)}</div>
+              </div>
+              <div style="font-size:14px; font-weight:800; margin:4px 0 8px;">${escapeHtml(v.ru)}</div>
+              <div style="font-size:13px; line-height:1.45;">«${escapeHtml(v.exampleEn)}»</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escapeHtml(v.exampleRu)}</div>
+              <div class="cnc-check-row">
+                <button type="button" class="cnc-btn-secondary" data-speak="${escapeHtml(v.en)}">🔊 Произнести</button>
+                <button type="button" class="cnc-btn" data-vocab-toggle="${v.id}">${isKnown ? 'Выучено ✓' : 'Отметить выученным'}</button>
+              </div>
+            </article>
+          `;
+        })
+        .join('')}
+    `;
+  } else if (englishSection === 'builder') {
+    const items = ENGLISH_MECH_DATA.builders.filter((b) => englishTopic === 'all' || b.topic === englishTopic);
+    bodyHtml = items
+      .map((b) => {
+        const pickedIndices = builderPickedWords[b.id] || [];
+        const sentence = pickedIndices.map((idx) => b.words[idx]).join(' ');
+        const checked = activeBuilderId === b.id;
+        const isOk = checked && sentence.trim() === b.answer;
+        return `
+          <article class="cnc-card ${checked ? (isOk ? 'is-solved' : 'is-failed') : ''}">
+            <div class="cnc-meta-badge">Сборка предложения</div>
+            <div style="font-size:14px; font-weight:800; margin-bottom:8px;">${escapeHtml(b.ru)}</div>
+            <div class="cnc-sentence-box">${escapeHtml(sentence || 'Нажимай на блоки слов ниже...')}</div>
+            <div class="cnc-word-bank">
+              ${b.words
+                .map((w, idx) => {
+                  const used = pickedIndices.includes(idx);
+                  return `<button type="button" class="cnc-word-btn ${used ? 'is-used' : ''}" data-builder-id="${b.id}" data-word-idx="${idx}">${escapeHtml(w)}</button>`;
+                })
+                .join('')}
+            </div>
+            <div class="cnc-check-row">
+              <button type="button" class="cnc-btn" data-builder-check="${b.id}">Проверить</button>
+              <button type="button" class="cnc-btn-secondary" data-builder-clear="${b.id}">Сбросить</button>
+              <button type="button" class="cnc-btn-secondary" data-speak="${escapeHtml(b.answer)}">🔊 Эталон</button>
+            </div>
+            ${
+              checked
+                ? `<div class="cnc-feedback ${isOk ? 'ok' : 'err'}">${isOk ? 'Отлично! Фраза собрана верно.' : `Эталон: ${escapeHtml(b.answer)}`}</div>`
+                : ''
+            }
+          </article>
+        `;
+      })
+      .join('');
+  } else {
+    const items = ENGLISH_MECH_DATA.qa.filter((q) => englishTopic === 'all' || q.topic === englishTopic);
+    bodyHtml = items
+      .map((q) => {
+        const saved = userQaAnswers[q.id] || '';
+        const lower = saved.toLowerCase();
+        const hits = q.keywords.filter((kw) => lower.includes(kw));
+        const hasResult = saved.trim().length > 0 && hits.length >= 2;
+        return `
+          <article class="cnc-card ${hasResult ? 'is-solved' : ''}">
+            <div class="cnc-meta-badge">Вопрос по технологии</div>
+            <h3>${escapeHtml(q.questionEn)}</h3>
+            <div class="cnc-hint-box"><strong>Подсказка:</strong> ${escapeHtml(q.ruHint)}</div>
+            <textarea class="cnc-textarea" style="margin-top:10px; min-height:86px;" data-qa-input="${q.id}" placeholder="Напиши ответ на английском...">${escapeHtml(saved)}</textarea>
+            <div class="cnc-check-row">
+              <button type="button" class="cnc-btn" data-qa-check="${q.id}">Проверить ответ</button>
+              <button type="button" class="cnc-btn-secondary" data-speak="${escapeHtml(q.sampleEn)}">🔊 Озвучить пример</button>
+            </div>
+            <div class="cnc-feedback" data-qa-feedback="${q.id}"></div>
+            <details style="margin-top:10px;">
+              <summary style="font-weight:800; cursor:pointer; font-size:13px;">Пример сильного ответа</summary>
+              <div class="cnc-hint-box">${escapeHtml(q.sampleEn)}</div>
+            </details>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  container.innerHTML = `
+    <div class="cnc-filter-row">
+      ${sections.map(([id, label]) => `<button type="button" class="cnc-chip ${englishSection === id ? 'is-active' : ''}" data-en-sec="${id}">${label}</button>`).join('')}
+    </div>
+    <div class="cnc-filter-row">
+      ${topics.map(([id, label]) => `<button type="button" class="cnc-chip ${englishTopic === id ? 'is-active' : ''}" data-en-topic="${id}">${label}</button>`).join('')}
+    </div>
+    ${bodyHtml}
+  `;
+
+  container.querySelectorAll('[data-en-sec]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      englishSection = btn.dataset.enSec;
+      renderEnglishModule();
+    });
+  });
+
+  container.querySelectorAll('[data-en-topic]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      englishTopic = btn.dataset.enTopic;
+      renderEnglishModule();
+    });
+  });
+
+  container.querySelectorAll('[data-speak]').forEach((btn) => {
+    btn.addEventListener('click', () => speakEnglish(btn.dataset.speak || ''));
+  });
+
+  container.querySelectorAll('[data-vocab-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.vocabToggle;
+      userVocabKnown[id] = !userVocabKnown[id];
+      renderEnglishModule();
+    });
+  });
+
+  container.querySelectorAll('[data-builder-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.builderId;
+      const idx = Number(btn.dataset.wordIdx);
+      const arr = builderPickedWords[id] ? [...builderPickedWords[id]] : [];
+      if (arr.includes(idx)) return;
+      arr.push(idx);
+      builderPickedWords[id] = arr;
+      activeBuilderId = null;
+      renderEnglishModule();
+    });
+  });
+
+  container.querySelectorAll('[data-builder-clear]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      builderPickedWords[btn.dataset.builderClear] = [];
+      activeBuilderId = null;
+      renderEnglishModule();
+    });
+  });
+
+  container.querySelectorAll('[data-builder-check]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeBuilderId = btn.dataset.builderCheck;
+      renderEnglishModule();
+    });
+  });
+
+  container.querySelectorAll('[data-qa-check]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.qaCheck;
+      const ta = container.querySelector(`[data-qa-input="${id}"]`);
+      const fb = container.querySelector(`[data-qa-feedback="${id}"]`);
+      const q = ENGLISH_MECH_DATA.qa.find((item) => item.id === id);
+      if (!ta || !fb || !q) return;
+      const val = ta.value.trim();
+      userQaAnswers[id] = val;
+      if (!val) {
+        fb.className = 'cnc-feedback err';
+        fb.textContent = 'Напиши ответ перед проверкой.';
+        return;
+      }
+      const lower = val.toLowerCase();
+      const hits = q.keywords.filter((kw) => lower.includes(kw));
+      if (hits.length >= 2) {
+        fb.className = 'cnc-feedback ok';
+        fb.textContent = `Хороший ответ! Совпали ключевые термины: ${hits.join(', ')}.`;
+      } else {
+        fb.className = 'cnc-feedback err';
+        fb.textContent = `Добавь больше технических терминов (ожидаются: ${q.keywords.slice(0, 3).join(', ')}).`;
+      }
+    });
+  });
 }
 
 function renderNotesSystems() {
@@ -1260,6 +1657,19 @@ function renderNotesSystems() {
     });
     list.appendChild(btn);
   });
+
+  const enBtn = document.createElement('button');
+  enBtn.type = 'button';
+  enBtn.className = 'cnc-menu-card';
+  enBtn.innerHTML = `
+    <div>
+      <div class="cnc-menu-title">English · Машиностроение</div>
+      <div class="cnc-menu-sub">Слова, сборка предложений и ответы на вопросы по ЧПУ</div>
+    </div>
+    <div class="cnc-menu-arrow">→</div>
+  `;
+  enBtn.addEventListener('click', () => renderEnglishModule());
+  list.appendChild(enBtn);
 }
 
 function renderSystemNotesCards(systemId) {
