@@ -203,7 +203,7 @@ function getDiagramSvg(name) {
         <line x1="25" y1="125" x2="68" y2="101" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 2"/>
         <line x1="25" y1="125" x2="122" y2="62" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 2"/>
         <line x1="170" y1="18" x2="170" y2="138" stroke="var(--border)" stroke-width="1.5"/>
-        <text x="255" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G91 (Инкрементальное)</text>
+        <text x="255" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G91 (Инкрементальные)</text>
         <line x1="195" y1="125" x2="320" y2="125" stroke="var(--muted)" stroke-width="1.5"/>
         <line x1="195" y1="125" x2="195" y2="35" stroke="var(--muted)" stroke-width="1.5"/>
         <circle cx="195" cy="125" r="4" fill="#ef4444"/>
@@ -337,7 +337,7 @@ function getDiagramSvg(name) {
         <text x="180" y="162" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">Контур с фаской · G41/G42</text>
       </svg>
     `,
-        'sinumerik-840d-panel': `
+    'sinumerik-840d-panel': `
       <svg viewBox="0 0 920 560" width="100%" style="max-width:760px; height:auto; display:block; margin:10px auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема пульта SINUMERIK 840D SLIMline">
         <defs>
           <linearGradient id="s840Bg" x1="0" y1="0" x2="1" y2="1">
@@ -1069,8 +1069,8 @@ function buildShell() {
         <ul class="about-list">
           <li>Раздел <span>G-код, примеры и чертежи</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
-          <li>Стойки <span>FANUC / ISO</span></li>
-          <li>Версия <span>2.8</span></li>
+          <li>Стойки <span>FANUC / ISO / SINUMERIK 840D</span></li>
+          <li>Версия <span>2.9</span></li>
         </ul>
       </div>
     </section>
@@ -1083,7 +1083,7 @@ function buildShell() {
         </div>
         <ul class="cnc-list">
           <li><code>G20 / G21</code> — дюймы / миллиметры</li>
-          <li><code>G90 / G91</code> — абсолютные / приращения</li>
+          <li><code>G90 / G91</code> — абсолютные / инкрементальные</li>
           <li><code>G94 / G95</code> — мм/мин / мм/об</li>
           <li><code>G96 / G97</code> — пост. скорость резания / пост. обороты</li>
           <li><code>G17 / G18 / G19</code> — плоскости XY / ZX / YZ</li>
@@ -1224,11 +1224,11 @@ function setNotesView(view) {
   const subEl = document.getElementById('tab-subtitle');
   if (view === 'systems') {
     if (titleEl) titleEl.textContent = 'Конспекты';
-    if (subEl) subEl.textContent = 'Выбери стойку: FANUC или ISO';
+    if (subEl) subEl.textContent = 'Выбери стойку или станок';
   } else if (view === 'courses') {
     const sys = systemsMeta.find((s) => s.id === selectedSystem);
     if (titleEl) titleEl.textContent = sys ? sys.title : 'Конспекты';
-    if (subEl) subEl.textContent = 'Конспект стойки и темы';
+    if (subEl) subEl.textContent = 'Справочник и темы';
   } else if (view === 'detail') {
     if (titleEl && currentCourse?.title) titleEl.textContent = currentCourse.title;
     if (subEl) subEl.textContent = 'Справочник и схемы';
@@ -1272,10 +1272,11 @@ function renderSystemNotesCards(systemId) {
     return;
   }
   container.innerHTML = notes
-    .map((block) => {
+    .map((block, idx) => {
       const autoDiagram =
         block.diagram ||
-        (block.id === 'fanuc-base-points' ? 'base-points-milling' : '');
+        (block.id === 'fanuc-base-points' ? 'base-points-milling' : '') ||
+        (idx === 0 && sys?.diagram ? sys.diagram : '');
       return `
       <article class="cnc-card">
         <h3>${escapeHtml(block.title || '')}</h3>
@@ -1301,7 +1302,7 @@ function renderNotesCourses(systemId) {
 
   const filtered = currentCourseList.filter((c) => (c.system || 'fanuc') === systemId);
   if (!filtered.length) {
-    listEl.innerHTML = '<div class="cnc-card">Для этой стойки тем пока нет.</div>';
+    listEl.innerHTML = '';
     return;
   }
 
@@ -1315,7 +1316,7 @@ function renderNotesCourses(systemId) {
     btn.innerHTML = `
       <div>
         <div class="cnc-menu-title">${escapeHtml(course.title || course.id)}</div>
-        <div class="cnc-menu-sub">${escapeHtml(course.subtitle || 'Открыть конспект')}</div>
+        <div class="cnc-menu-sub">${escapeHtml(course.subtitle || 'Открыть справочник')}</div>
       </div>
       <div class="cnc-menu-arrow">→</div>
     `;
@@ -1518,7 +1519,7 @@ function renderTheory(theory = []) {
   const theoryEl = document.getElementById('theory-container');
   if (!theoryEl) return;
   if (!theory.length) {
-    theoryEl.innerHTML = '<div class="cnc-card">Раздел конспектов пока пуст.</div>';
+    theoryEl.innerHTML = '<div class="cnc-card">Раздел справочника пока пуст.</div>';
     return;
   }
   theoryEl.innerHTML = theory
@@ -1698,10 +1699,14 @@ function renderTests(tests = []) {
 }
 
 async function loadSystemFiles(systemFiles = {}) {
-  const entries = [
-    ['fanuc', systemFiles.fanuc || './courses/systems-fanuc.json'],
-    ['iso', systemFiles.iso || './courses/systems-iso.json']
-  ];
+  const rawEntries = Object.entries(systemFiles || {});
+  const entries = rawEntries.length
+    ? rawEntries
+    : [
+        ['fanuc', './courses/systems-fanuc.json'],
+        ['iso', './courses/systems-iso.json']
+      ];
+
   systemsMeta = await Promise.all(
     entries.map(async ([id, filePath]) => {
       try {
@@ -1712,11 +1717,12 @@ async function loadSystemFiles(systemFiles = {}) {
           id: data.id || id,
           title: data.title || id.toUpperCase(),
           subtitle: data.subtitle || '',
+          diagram: data.diagram || '',
           notes: Array.isArray(data.notes) ? data.notes : []
         };
       } catch (err) {
         console.warn('[loadSystemFiles]', err);
-        return { id, title: id.toUpperCase(), subtitle: '', notes: [] };
+        return { id, title: id.toUpperCase(), subtitle: '', diagram: '', notes: [] };
       }
     })
   );
