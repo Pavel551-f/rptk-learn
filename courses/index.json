@@ -1,16 +1,17 @@
 {
-  "appTitle": "CNC Lab — G-код и работа на ЧПУ",
+  "appTitle": "CNC Lab · G-код и ЧПУ",
   "examplesPath": "./courses/examples-catalog.json",
   "systemFiles": {
     "fanuc": "./courses/systems-fanuc.json",
-    "iso": "./courses/systems-iso.json"
+    "iso": "./courses/systems-iso.json",
+    "sinumerik-840d": "./courses/systems-sinumerik-840d.json"
   },
   "courses": [
     {
       "id": "fanuc-gcode-all",
       "system": "fanuc",
       "title": "G-код и M-коды (FANUC)",
-      "subtitle": "Полный справочник G00–G99, циклы, M00–M99, схемы",
+      "subtitle": "Полный справочник G00-G99, циклы, M00-M99, схемы",
       "dataPath": "./courses/g-code-basics/knowledge-base.json",
       "status": "ready"
     },
@@ -18,7 +19,7 @@
       "id": "fanuc-turning",
       "system": "fanuc",
       "title": "Токарная обработка (FANUC)",
-      "subtitle": "Оси X/Z, G50/G96, G70–G76, G92, канавки и резьба",
+      "subtitle": "Оси X/Z, G50/G96, G70-G76, G92, канавки и резьба",
       "dataPath": "./courses/turning-cycles/knowledge-base.json",
       "status": "ready"
     },
@@ -26,7 +27,7 @@
       "id": "fanuc-milling",
       "system": "fanuc",
       "title": "Фрезерная обработка (FANUC)",
-      "subtitle": "G17–G19, G40–G49, G73/G74/G76, циклы G80–G89",
+      "subtitle": "G17-G19, G40-G49, G73/G74/G76, циклы G80-G89",
       "dataPath": "./courses/milling-basics/knowledge-base.json",
       "status": "ready"
     },
