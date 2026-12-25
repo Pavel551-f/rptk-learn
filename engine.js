@@ -21,7 +21,32 @@ const userBlueprintAnswers = {};
 
 let systemsMeta = [
   { id: 'fanuc', title: 'FANUC', subtitle: 'Стойки Fanuc', notes: [] },
-  { id: 'iso', title: 'ISO', subtitle: 'Стандарт ISO 6983', notes: [] }
+  { id: 'iso', title: 'ISO', subtitle: 'Стандарт ISO 6983', notes: [] },
+  {
+    id: 'sinumerik-840d',
+    title: 'SINUMERIK 840D (CTX 310 ecoline)',
+    subtitle: 'Пульт, экран, включение и токарная обработка',
+    notes: []
+  }
+];
+
+const FALLBACK_SINUMERIK_COURSES = [
+  {
+    id: 'sinumerik-startup',
+    system: 'sinumerik-840d',
+    title: 'Пошаговое включение станка',
+    subtitle: 'От E-STOP и питания до готовности к работе',
+    dataPath: './courses/sinumerik-startup.json',
+    status: 'ready'
+  },
+  {
+    id: 'sinumerik-turning',
+    system: 'sinumerik-840d',
+    title: 'Токарная обработка (SINUMERIK 840D)',
+    subtitle: 'Оси X/Z, ShopTurn, привязка инструмента и нуля детали',
+    dataPath: './courses/sinumerik-turning.json',
+    status: 'ready'
+  }
 ];
 
 const ENGLISH_MECH_DATA = {
@@ -534,7 +559,6 @@ function getDiagramSvg(name) {
         <rect x="8" y="8" width="1104" height="744" rx="20" fill="url(#housingGrad)" stroke="#5b5270" stroke-width="2.5"/>
         <text x="32" y="38" fill="#f3eefc" font-family="system-ui, sans-serif" font-size="17" font-weight="800">CTX 310 ecoline · SINUMERIK 840D — Пульт управления</text>
         <text x="1088" y="38" text-anchor="end" fill="#a79ec0" font-family="system-ui, sans-serif" font-size="12" font-weight="700">Схема 1/2: Пульт и клавиши</text>
-
         <rect x="28" y="54" width="1064" height="236" rx="14" fill="#14121a" stroke="#474059" stroke-width="2"/>
         <rect x="196" y="66" width="698" height="176" rx="8" fill="url(#lcdGrad)" stroke="#6895c7" stroke-width="2"/>
         <text x="214" y="92" fill="#93c5fd" font-family="monospace" font-size="13" font-weight="700">JOG  |  G54  |  PROG: /_N_WKS_DIR/SHAFT.MPF</text>
@@ -542,7 +566,6 @@ function getDiagramSvg(name) {
         <text x="214" y="154" fill="#86efac" font-family="monospace" font-size="14" font-weight="700">ACTIVE: S4 (MAIN)   F 0%   S 100%   DOOR: OPEN</text>
         <text x="214" y="184" fill="#fde047" font-family="monospace" font-size="13">ALARM 700016: Close safety door for spindle/feed</text>
         <text x="214" y="218" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Детали содержимого экрана вынесены на Схему 2/2</text>
-
         <g fill="#2d2938" stroke="#6d6582" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">
           <rect x="904" y="68" width="64" height="25" rx="4"/><text x="936" y="84" fill="#e2e8f0">SK1</text>
           <rect x="904" y="98" width="64" height="25" rx="4"/><text x="936" y="114" fill="#e2e8f0">SK2</text>
@@ -551,7 +574,6 @@ function getDiagramSvg(name) {
           <rect x="904" y="188" width="64" height="25" rx="4"/><text x="936" y="204" fill="#e2e8f0">SK5</text>
           <rect x="904" y="218" width="64" height="24" rx="4"/><text x="936" y="234" fill="#e2e8f0">SK6</text>
         </g>
-
         <g fill="#2d2938" stroke="#6d6582" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">
           <rect x="206" y="250" width="80" height="28" rx="4"/><text x="246" y="268" fill="#e2e8f0">Machine</text>
           <rect x="294" y="250" width="80" height="28" rx="4"/><text x="334" y="268" fill="#e2e8f0">Param</text>
@@ -561,7 +583,6 @@ function getDiagramSvg(name) {
           <rect x="646" y="250" width="80" height="28" rx="4"/><text x="686" y="268" fill="#e2e8f0">Startup</text>
           <rect x="734" y="250" width="80" height="28" rx="4"/><text x="774" y="268" fill="#e2e8f0">MENU</text>
         </g>
-
         <rect x="28" y="304" width="166" height="430" rx="14" fill="url(#panelGrad)" stroke="#5b5270" stroke-width="1.8"/>
         <circle cx="111" cy="352" r="22" fill="#2e7d32" stroke="#bbf7d0" stroke-width="2.5"/>
         <text x="111" y="356" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">PWR</text>
@@ -575,7 +596,6 @@ function getDiagramSvg(name) {
         <circle cx="111" cy="686" r="30" fill="#1e1b26" stroke="#fbbf24" stroke-width="2.5"/>
         <text x="111" y="690" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">FEED %</text>
         <text x="111" y="726" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Коррекция подачи</text>
-
         <rect x="206" y="304" width="546" height="430" rx="14" fill="url(#panelGrad)" stroke="#5b5270" stroke-width="1.8"/>
         <g font-family="system-ui, sans-serif" font-size="9" font-weight="800" text-anchor="middle">
           <rect x="220" y="318" width="66" height="32" rx="5" fill="#451a1a" stroke="#f87171"/><text x="253" y="337" fill="#fecaca">ALARM CLR</text>
@@ -591,7 +611,6 @@ function getDiagramSvg(name) {
           <rect x="670" y="318" width="40" height="32" rx="4" fill="#1e293b" stroke="#60a5fa"/><text x="690" y="337" fill="#dbeafe">ALRM</text>
           <rect x="714" y="318" width="26" height="32" rx="4" fill="#1e293b" stroke="#60a5fa"/><text x="727" y="337" fill="#dbeafe">CST</text>
         </g>
-
         <rect x="220" y="362" width="420" height="162" rx="8" fill="#1b1824" stroke="#475569"/>
         <g fill="#2e2a3b" stroke="#64748b" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">
           <rect x="230" y="374" width="360" height="24" rx="4"/><text x="410" y="390" fill="#e2e8f0">1  2  3  4  5  6  7  8  9  0  -  =  BACKSPACE</text>
@@ -600,12 +619,10 @@ function getDiagramSvg(name) {
           <rect x="230" y="467" width="360" height="24" rx="4"/><text x="410" y="483" fill="#e2e8f0">SHIFT     Z  X  C  V  B  N  M  ,  .  /  SHIFT</text>
           <rect x="230" y="498" width="240" height="20" rx="4"/><text x="350" y="512" fill="#cbd5e1">CTRL   ALT        SPACE        ALT   CTRL</text>
         </g>
-
         <rect x="650" y="362" width="88" height="44" rx="6" fill="#334155" stroke="#94a3b8"/>
         <text x="694" y="388" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="900">INSERT</text>
         <rect x="650" y="416" width="88" height="108" rx="8" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
         <text x="694" y="475" text-anchor="middle" fill="#18181b" font-size="14" font-weight="900">INPUT</text>
-
         <rect x="220" y="538" width="518" height="184" rx="10" fill="#1b1824" stroke="#475569"/>
         <g fill="#2563eb" stroke="#93c5fd" font-weight="900" font-size="12" text-anchor="middle">
           <rect x="330" y="554" width="54" height="40" rx="6"/><text x="357" y="579" fill="#fff">↑</text>
@@ -622,7 +639,6 @@ function getDiagramSvg(name) {
         <rect x="578" y="564" width="144" height="110" rx="8" fill="#2d2938" stroke="#64748b"/>
         <text x="650" y="612" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">DEL / CANCEL</text>
         <text x="650" y="634" text-anchor="middle" fill="#94a3b8" font-size="9.5">Списки и поля</text>
-
         <rect x="764" y="304" width="328" height="430" rx="14" fill="url(#panelGrad)" stroke="#5b5270" stroke-width="1.8"/>
         <g font-family="system-ui, sans-serif" font-size="9.5" font-weight="900" text-anchor="middle">
           <rect x="780" y="320" width="66" height="36" rx="6" fill="#1d4ed8" stroke="#93c5fd"/><text x="813" y="342" fill="#fff">JOG</text>
@@ -633,34 +649,28 @@ function getDiagramSvg(name) {
           <rect x="854" y="364" width="106" height="58" rx="6" fill="#dc2626" stroke="#fecaca"/><text x="907" y="397" fill="#fff">NC STOP</text>
           <rect x="854" y="430" width="106" height="58" rx="6" fill="#16a34a" stroke="#bbf7d0"/><text x="907" y="463" fill="#fff">NC START</text>
         </g>
-
         <rect x="970" y="320" width="106" height="168" rx="8" fill="#1b1824" stroke="#38bdf8"/>
         <text x="1023" y="344" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="900">SPINDLE</text>
         <rect x="984" y="360" width="78" height="44" rx="6" fill="#0f172a" stroke="#38bdf8"/>
         <text x="1023" y="387" text-anchor="middle" fill="#e0f2fe" font-size="14" font-weight="900">1</text>
         <rect x="984" y="416" width="78" height="44" rx="6" fill="#0f172a" stroke="#38bdf8"/>
         <text x="1023" y="443" text-anchor="middle" fill="#e0f2fe" font-size="14" font-weight="900">4</text>
-
         <g font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" text-anchor="middle">
           <rect x="780" y="502" width="54" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="807" y="522" fill="#e2e8f0">СОЖ 1</text>
           <rect x="839" y="502" width="54" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="866" y="522" fill="#e2e8f0">СОЖ 0</text>
           <rect x="898" y="502" width="54" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="925" y="522" fill="#e2e8f0">КОНВ 1</text>
           <rect x="957" y="502" width="54" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="984" y="522" fill="#e2e8f0">КОНВ 0</text>
           <rect x="1016" y="502" width="60" height="34" rx="5" fill="#1e293b" stroke="#fbbf24"/><text x="1046" y="522" fill="#fde68a">DIAG</text>
-
           <rect x="780" y="544" width="54" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="807" y="564" fill="#e2e8f0">S -%</text>
           <rect x="839" y="544" width="54" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="866" y="564" fill="#e2e8f0">S 100%</text>
           <rect x="898" y="544" width="54" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="925" y="564" fill="#e2e8f0">S +%</text>
           <rect x="957" y="544" width="58" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="986" y="564" fill="#e2e8f0">ЧУК 4</text>
           <rect x="1020" y="544" width="56" height="34" rx="5" fill="#1e293b" stroke="#64748b"/><text x="1048" y="564" fill="#e2e8f0">БАБКА</text>
-
           <rect x="780" y="586" width="84" height="34" rx="5" fill="#1e293b" stroke="#a855f7"/><text x="822" y="606" fill="#f3e8ff">REV + / -</text>
           <rect x="870" y="586" width="94" height="34" rx="5" fill="#1e293b" stroke="#a855f7"/><text x="917" y="606" fill="#f3e8ff">LOCK CHUCK</text>
           <rect x="970" y="586" width="106" height="34" rx="5" fill="#1e293b" stroke="#34d399"/><text x="1023" y="606" fill="#d1fae5">CW / STP / CCW</text>
-
           <rect x="780" y="628" width="184" height="44" rx="6" fill="#1b1824" stroke="#60a5fa"/><text x="872" y="654" fill="#bfdbfe">ОСИ X / Z (вкл. диагонали)</text>
           <rect x="970" y="628" width="106" height="44" rx="6" fill="#1b1824" stroke="#60a5fa"/><text x="1023" y="654" fill="#bfdbfe">C+ / C-</text>
-
           <rect x="780" y="680" width="92" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/><text x="826" y="704" fill="#f8fafc">DOOR OPEN</text>
           <rect x="878" y="680" width="96" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/><text x="926" y="704" fill="#f8fafc">TAILSTOCK</text>
           <rect x="980" y="680" width="96" height="40" rx="6" fill="#1e293b" stroke="#94a3b8"/><text x="1028" y="704" fill="#f8fafc">CONV MOVE</text>
@@ -678,20 +688,17 @@ function getDiagramSvg(name) {
         <rect x="10" y="10" width="1020" height="560" rx="18" fill="#1c1926" stroke="#6d6582" stroke-width="2.5"/>
         <text x="34" y="26" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11" font-weight="700">Схема 2/2: Экран стойки SINUMERIK 840D</text>
         <rect x="28" y="34" width="888" height="466" rx="10" fill="url(#screenBg)" stroke="#60a5fa" stroke-width="2"/>
-
         <rect x="36" y="42" width="872" height="44" rx="6" fill="#0b1220"/>
         <rect x="46" y="48" width="76" height="32" rx="4" fill="#2563eb"/>
         <text x="84" y="69" text-anchor="middle" fill="#fff" font-family="monospace" font-size="14" font-weight="900">JOG</text>
         <text x="138" y="69" fill="#e2e8f0" font-family="monospace" font-size="14" font-weight="700">G54   |   CHANNEL 1   |   SBL   |   FEED LIM</text>
         <text x="892" y="69" text-anchor="end" fill="#86efac" font-family="monospace" font-size="13" font-weight="700">READY</text>
-
         <rect x="36" y="98" width="440" height="230" rx="8" fill="#101a2d" stroke="#334155"/>
         <text x="54" y="126" fill="#93c5fd" font-family="monospace" font-size="13" font-weight="700">ACTUAL VALUES (WCS)</text>
         <text x="54" y="174" fill="#f8fafc" font-family="monospace" font-size="28" font-weight="800">X1   -3.894</text>
         <text x="54" y="224" fill="#f8fafc" font-family="monospace" font-size="28" font-weight="800">Z1  460.081</text>
         <text x="54" y="270" fill="#a5f3fc" font-family="monospace" font-size="22" font-weight="700">C1    0.000</text>
         <text x="54" y="312" fill="#fde047" font-family="monospace" font-size="14">T 02   D 1   S4: 0 rpm (100%)   F: 0 mm/min</text>
-
         <rect x="490" y="98" width="408" height="230" rx="8" fill="#101a2d" stroke="#334155"/>
         <text x="508" y="126" fill="#93c5fd" font-family="monospace" font-size="13" font-weight="700">OFFSET / PROGRAM CONTEXT</text>
         <text x="508" y="158" fill="#e2e8f0" font-family="monospace" font-size="13">G54  X:  0.000   Z:  460.081</text>
@@ -699,13 +706,11 @@ function getDiagramSvg(name) {
         <text x="508" y="222" fill="#86efac" font-family="monospace" font-size="13">Chuck 4: CLAMPED   Tailstock: READY</text>
         <text x="508" y="250" fill="#cbd5e1" font-family="monospace" font-size="13">Coolant: AUTO (OFF)  Chip conv: STOP</text>
         <text x="508" y="290" fill="#94a3b8" font-family="monospace" font-size="12">Folder: /_N_MPF_DIR  (Free: 5.3 MB)</text>
-
         <rect x="36" y="340" width="862" height="148" rx="8" fill="#1c1319" stroke="#ef4444" stroke-width="1.5"/>
         <text x="54" y="368" fill="#fca5a5" font-family="monospace" font-size="13" font-weight="800">ALARMS &amp; MESSAGES (DIAG)</text>
         <text x="54" y="398" fill="#fecaca" font-family="monospace" font-size="13">700016  Safety door open — manual spindle/feed blocked</text>
         <text x="54" y="426" fill="#fde68a" font-family="monospace" font-size="13">300500  Safety test reminder (every 8h of operation)</text>
         <text x="54" y="458" fill="#cbd5e1" font-family="monospace" font-size="12">Reset: RESET / ALARM CANCEL   Help: HELP key</text>
-
         <g fill="#2d2938" stroke="#94a3b8" font-family="system-ui, sans-serif" font-size="10" font-weight="800" text-anchor="middle">
           <rect x="928" y="42" width="96" height="64" rx="6"/><text x="976" y="78" fill="#f8fafc">T / Offset</text>
           <rect x="928" y="118" width="96" height="64" rx="6"/><text x="976" y="154" fill="#f8fafc">Zero Offs</text>
@@ -714,7 +719,6 @@ function getDiagramSvg(name) {
           <rect x="928" y="346" width="96" height="64" rx="6"/><text x="976" y="382" fill="#f8fafc">Service</text>
           <rect x="928" y="422" width="96" height="72" rx="6"/><text x="976" y="462" fill="#f8fafc">Back</text>
         </g>
-
         <g fill="#2d2938" stroke="#94a3b8" font-family="system-ui, sans-serif" font-size="11" font-weight="800" text-anchor="middle">
           <rect x="28" y="512" width="116" height="44" rx="6"/><text x="86" y="538" fill="#f8fafc">Machine</text>
           <rect x="154" y="512" width="116" height="44" rx="6"/><text x="212" y="538" fill="#f8fafc">Parameter</text>
@@ -1278,8 +1282,8 @@ function buildShell() {
       <div id="notes-systems-view"></div>
       <div id="notes-courses-view" class="is-hidden">
         <button type="button" class="cnc-back-btn" id="btnBackToSystems">← Назад к стойкам</button>
-        <div id="notes-system-notes"></div>
         <div id="notes-courses-list"></div>
+        <div id="notes-system-notes"></div>
       </div>
       <div id="notes-detail-view" class="is-hidden">
         <button type="button" class="cnc-back-btn" id="btnBackToCourses">← Назад к списку</button>
@@ -1397,7 +1401,7 @@ function buildShell() {
           <li>Раздел <span>G-код, примеры, чертежи и English</span></li>
           <li>Оборудование <span>Наладка станков ЧПУ</span></li>
           <li>Стойки <span>FANUC / ISO / SINUMERIK 840D</span></li>
-          <li>Версия <span>3.1</span></li>
+          <li>Версия <span>3.2</span></li>
         </ul>
       </div>
     </section>
@@ -1846,6 +1850,15 @@ function renderSystemNotesCards(systemId) {
     .join('');
 }
 
+function getCoursesForSystem(systemId) {
+  const fromIndex = currentCourseList.filter((c) => (c.system || 'fanuc') === systemId);
+  if (systemId !== 'sinumerik-840d') return fromIndex;
+
+  const existingIds = new Set(fromIndex.map((c) => c.id));
+  const missingFallbacks = FALLBACK_SINUMERIK_COURSES.filter((c) => !existingIds.has(c.id));
+  return [...fromIndex, ...missingFallbacks];
+}
+
 function renderNotesCourses(systemId) {
   selectedSystem = systemId;
   setNotesView('courses');
@@ -1854,7 +1867,7 @@ function renderNotesCourses(systemId) {
   const listEl = document.getElementById('notes-courses-list');
   if (!listEl) return;
 
-  const filtered = currentCourseList.filter((c) => (c.system || 'fanuc') === systemId);
+  const filtered = getCoursesForSystem(systemId);
   if (!filtered.length) {
     listEl.innerHTML = '';
     return;
@@ -2258,8 +2271,13 @@ async function loadSystemFiles(systemFiles = {}) {
     ? rawEntries
     : [
         ['fanuc', './courses/systems-fanuc.json'],
-        ['iso', './courses/systems-iso.json']
+        ['iso', './courses/systems-iso.json'],
+        ['sinumerik-840d', './courses/systems-sinumerik-840d.json']
       ];
+
+  if (!entries.some(([id]) => id === 'sinumerik-840d')) {
+    entries.push(['sinumerik-840d', './courses/systems-sinumerik-840d.json']);
+  }
 
   systemsMeta = await Promise.all(
     entries.map(async ([id, filePath]) => {
@@ -2276,7 +2294,13 @@ async function loadSystemFiles(systemFiles = {}) {
         };
       } catch (err) {
         console.warn('[loadSystemFiles]', err);
-        return { id, title: id.toUpperCase(), subtitle: '', diagram: '', notes: [] };
+        return {
+          id,
+          title: id === 'sinumerik-840d' ? 'SINUMERIK 840D (CTX 310 ecoline)' : id.toUpperCase(),
+          subtitle: id === 'sinumerik-840d' ? 'Пульт, экран, включение и токарная обработка' : '',
+          diagram: '',
+          notes: []
+        };
       }
     })
   );
@@ -2309,13 +2333,13 @@ async function initCoursesApp() {
     if (!res.ok) throw new Error(`courses/index.json: ${res.status}`);
     const index = await res.json();
 
+    currentCourseList = Array.isArray(index.courses) ? index.courses : [];
     await Promise.all([
       loadSystemFiles(index.systemFiles),
       loadExamplesCatalog(index.examplesPath)
     ]);
     renderNotesSystems();
 
-    currentCourseList = Array.isArray(index.courses) ? index.courses : [];
     const activeCourse = currentCourseList.find((c) => c.status === 'ready') || currentCourseList[0];
     if (activeCourse?.dataPath) {
       await loadCourse(activeCourse.dataPath);
