@@ -10,7 +10,7 @@
     {
       "id": "fanuc-gcode-all",
       "system": "fanuc",
-      "title": "G-код и М-коды (FANUC)",
+      "title": "G-код и M-коды (FANUC)",
       "subtitle": "Полный справочник G00-G99, циклы, M00-M99, схемы",
       "dataPath": "./courses/g-code-basics/knowledge-base.json",
       "status": "ready"
@@ -34,7 +34,7 @@
     {
       "id": "iso-gcode-all",
       "system": "iso",
-      "title": "G-код и М-коды (ISO 6983)",
+      "title": "G-код и M-коды (ISO 6983)",
       "subtitle": "Базовые кадры, плоскости, подачи, останов и схемы",
       "dataPath": "./courses/g-code-basics/knowledge-base.json",
       "status": "ready"
