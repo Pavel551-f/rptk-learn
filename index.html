@@ -881,13 +881,13 @@
 
   <nav class="bottom-dock" id="bottomDock">
     <button type="button" class="dock-btn" id="dockExamples">
-  <span class="dock-icon">📐</span>
-  <span class="dock-label">Примеры</span>
+      <span class="dock-icon">📐</span>
+      <span class="dock-label">Примеры</span>
     </button>
-        <button type="button" class="dock-btn active" id="dockPath">
+    <button type="button" class="dock-btn active" id="dockPath">
       <span class="dock-icon">📝</span>
       <span class="dock-label">Тесты</span>
-        </button>
+    </button>
     <button type="button" class="dock-btn" id="dockTasks">
       <span class="dock-icon">📚</span>
       <span class="dock-label">Задачи</span>
@@ -902,6 +902,31 @@
     </button>
   </nav>
 
+  <script>
+    (function () {
+      const renderFatal = (label, detail) => {
+        const el = document.getElementById('appContainer');
+        if (!el) return;
+        const box = document.createElement('div');
+        box.style.cssText =
+          'padding:14px;margin:12px 0;border-radius:14px;background:#3b1118;color:#ffd6dc;border:1.5px solid #ff4b4b;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:pre-wrap;word-break:break-word;';
+        box.textContent = `${label}: ${detail}`;
+        el.prepend(box);
+      };
+
+      window.addEventListener('error', (event) => {
+        const loc = event.filename ? ` (${event.filename}:${event.lineno})` : '';
+        renderFatal('JS Error', `${event.message || 'Unknown error'}${loc}`);
+      });
+
+      window.addEventListener('unhandledrejection', (event) => {
+        const reason = event.reason && (event.reason.stack || event.reason.message)
+          ? (event.reason.stack || event.reason.message)
+          : String(event.reason);
+        renderFatal('Promise Error', reason);
+      });
+    })();
+  </script>
   <script src="./engine.js"></script>
 </body>
 </html>
