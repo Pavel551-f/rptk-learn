@@ -203,7 +203,7 @@ function getDiagramSvg(name) {
         <line x1="25" y1="125" x2="68" y2="101" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 2"/>
         <line x1="25" y1="125" x2="122" y2="62" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 2"/>
         <line x1="170" y1="18" x2="170" y2="138" stroke="var(--border)" stroke-width="1.5"/>
-        <text x="255" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G91 (Приращения)</text>
+        <text x="255" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="var(--purple)">G91 (Инкрементальное)</text>
         <line x1="195" y1="125" x2="320" y2="125" stroke="var(--muted)" stroke-width="1.5"/>
         <line x1="195" y1="125" x2="195" y2="35" stroke="var(--muted)" stroke-width="1.5"/>
         <circle cx="195" cy="125" r="4" fill="#ef4444"/>
