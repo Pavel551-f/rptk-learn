@@ -336,6 +336,95 @@ function getDiagramSvg(name) {
         <text x="292" y="34" font-size="10" font-weight="900" fill="var(--purple)">C2 (45°)</text>
         <text x="180" y="162" text-anchor="middle" font-size="10" font-weight="800" fill="var(--blue)">Контур с фаской · G41/G42</text>
       </svg>
+    `,
+        'sinumerik-840d-panel': `
+      <svg viewBox="0 0 920 560" width="100%" style="max-width:760px; height:auto; display:block; margin:10px auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Схема пульта SINUMERIK 840D SLIMline">
+        <defs>
+          <linearGradient id="s840Bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#191326"/>
+            <stop offset="100%" stop-color="#241938"/>
+          </linearGradient>
+          <linearGradient id="s840Screen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e2942"/>
+            <stop offset="100%" stop-color="#151d30"/>
+          </linearGradient>
+        </defs>
+
+        <rect x="10" y="10" width="900" height="540" rx="22" fill="url(#s840Bg)" stroke="#7c4dff" stroke-width="2"/>
+        <text x="34" y="44" fill="#f3e8ff" font-family="system-ui, sans-serif" font-size="20" font-weight="700">SINUMERIK 840D SLIMline — CTX 310 ecoline (схема зон)</text>
+        <text x="34" y="66" fill="#b8a8d8" font-family="system-ui, sans-serif" font-size="13">1. Экран и софт-клавиши · 2. Питание / E-Stop / Маховик · 3. Клавиатура · 4. MENU SELECT · 5. Режимы и пуск · 6. Органы станка</text>
+
+        <rect x="34" y="86" width="360" height="270" rx="14" fill="url(#s840Screen)" stroke="#64b5f6" stroke-width="2"/>
+        <rect x="48" y="100" width="276" height="218" rx="8" fill="#101726" stroke="#3b5998" stroke-width="1"/>
+        <text x="60" y="124" fill="#90caf9" font-family="monospace" font-size="13" font-weight="700">JOG / AUTO  |  G54</text>
+        <text x="60" y="152" fill="#e2e8f0" font-family="monospace" font-size="14">X1  -3.894</text>
+        <text x="60" y="176" fill="#e2e8f0" font-family="monospace" font-size="14">Z1  460.081</text>
+        <text x="60" y="200" fill="#a5d6a7" font-family="monospace" font-size="13">C1 / C4</text>
+        <text x="218" y="152" fill="#ffd54f" font-family="monospace" font-size="13">T / F / S4</text>
+        <rect x="334" y="100" width="46" height="218" rx="6" fill="#23304d"/>
+        <text x="357" y="214" fill="#cfd8dc" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle" transform="rotate(-90 357 214)">SOFTKEYS</text>
+        <rect x="48" y="326" width="332" height="20" rx="5" fill="#283552"/>
+        <text x="214" y="340" fill="#e3f2fd" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">Нижние софт-клавиши и строка состояния</text>
+        <circle cx="52" cy="100" r="14" fill="#7c4dff"/>
+        <text x="52" y="105" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">1</text>
+
+        <rect x="34" y="374" width="360" height="154" rx="14" fill="#221936" stroke="#ef5350" stroke-width="1.8"/>
+        <circle cx="52" cy="390" r="14" fill="#7c4dff"/>
+        <text x="52" y="395" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">2</text>
+        <circle cx="98" cy="414" r="16" fill="#43a047" stroke="#c8e6c9" stroke-width="1.5"/>
+        <text x="98" y="418" fill="#ffffff" font-family="system-ui, sans-serif" font-size="10" font-weight="700" text-anchor="middle">PWR</text>
+        <circle cx="98" cy="458" r="21" fill="#d32f2f" stroke="#ffeb3b" stroke-width="3"/>
+        <text x="98" y="496" fill="#ffcdd2" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">E-STOP</text>
+        <circle cx="176" cy="448" r="34" fill="#32274a" stroke="#b39ddb" stroke-width="2"/>
+        <circle cx="176" cy="448" r="10" fill="#7c4dff"/>
+        <text x="176" y="496" fill="#ede7f6" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">Маховик (1/10/100)</text>
+        <rect x="228" y="406" width="148" height="92" rx="10" fill="#2b2042" stroke="#5e4b8a"/>
+        <text x="302" y="432" fill="#f3e8ff" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Подача / Обороты</text>
+        <text x="302" y="454" fill="#d1c4e9" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">Коррекция % и</text>
+        <text x="302" y="472" fill="#d1c4e9" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">ограничение подачи</text>
+
+        <rect x="414" y="86" width="472" height="168" rx="14" fill="#221936" stroke="#9575cd" stroke-width="1.8"/>
+        <circle cx="432" cy="102" r="14" fill="#7c4dff"/>
+        <text x="432" y="107" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">3</text>
+        <text x="458" y="107" fill="#f3e8ff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">QWERTY + цифры + служебные</text>
+        <rect x="432" y="122" width="320" height="114" rx="8" fill="#2c2144" stroke="#4f3d78"/>
+        <text x="592" y="168" fill="#e1bee7" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle">Буквы, цифры, Shift, Ctrl, Alt, Del, Backspace</text>
+        <text x="592" y="196" fill="#ce93d8" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">INSERT (список) · HELP (справка) · Alarm Cancel</text>
+        <rect x="766" y="122" width="104" height="52" rx="8" fill="#fbc02d"/>
+        <text x="818" y="153" fill="#1e162e" font-family="system-ui, sans-serif" font-size="13" font-weight="800" text-anchor="middle">INPUT</text>
+        <rect x="766" y="184" width="104" height="52" rx="8" fill="#3a2c59" stroke="#7c4dff"/>
+        <text x="818" y="215" fill="#f3e8ff" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">SELECT</text>
+
+        <rect x="414" y="272" width="228" height="256" rx="14" fill="#221936" stroke="#4dd0e1" stroke-width="1.8"/>
+        <circle cx="432" cy="288" r="14" fill="#7c4dff"/>
+        <text x="432" y="293" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">4</text>
+        <text x="458" y="293" fill="#e0f7fa" font-family="system-ui, sans-serif" font-size="14" font-weight="700">MENU SELECT</text>
+        <text x="434" y="324" fill="#cfd8dc" font-family="system-ui, sans-serif" font-size="12">• Machine · Program</text>
+        <text x="434" y="346" fill="#cfd8dc" font-family="system-ui, sans-serif" font-size="12">• Offset · Prog Manager</text>
+        <text x="434" y="368" fill="#cfd8dc" font-family="system-ui, sans-serif" font-size="12">• Alarm · Custom</text>
+        <rect x="434" y="390" width="188" height="120" rx="10" fill="#1b2838" stroke="#4fc3f7"/>
+        <text x="528" y="420" fill="#81d4fa" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Крестик + SELECT</text>
+        <text x="528" y="446" fill="#e1f5fe" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">↑ ↓ ← → по полям и строкам</text>
+        <text x="528" y="470" fill="#e1f5fe" font-family="system-ui, sans-serif" font-size="11" text-anchor="middle">PgUp / PgDn · выбор значений</text>
+
+        <rect x="658" y="272" width="228" height="122" rx="14" fill="#221936" stroke="#66bb6a" stroke-width="1.8"/>
+        <circle cx="676" cy="288" r="14" fill="#7c4dff"/>
+        <text x="676" y="293" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">5</text>
+        <text x="702" y="293" fill="#e8f5e9" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Режимы и пуск</text>
+        <text x="676" y="322" fill="#c8e6c9" font-family="system-ui, sans-serif" font-size="12">JOG · AUTO · SBL · RESET</text>
+        <rect x="676" y="338" width="92" height="40" rx="8" fill="#2e7d32"/>
+        <text x="722" y="363" fill="#ffffff" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">NC START</text>
+        <rect x="778" y="338" width="92" height="40" rx="8" fill="#c62828"/>
+        <text x="824" y="363" fill="#ffffff" font-family="system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">NC STOP</text>
+
+        <rect x="658" y="408" width="228" height="120" rx="14" fill="#221936" stroke="#ffb74d" stroke-width="1.8"/>
+        <circle cx="676" cy="424" r="14" fill="#7c4dff"/>
+        <text x="676" y="429" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">6</text>
+        <text x="702" y="429" fill="#fff3e0" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Органы станка</text>
+        <text x="676" y="456" fill="#ffe0b2" font-family="system-ui, sans-serif" font-size="11">СОЖ · Конвейер · S4 / S1</text>
+        <text x="676" y="476" fill="#ffe0b2" font-family="system-ui, sans-serif" font-size="11">Револьвер · Патрон · Бабка</text>
+        <text x="676" y="496" fill="#ffe0b2" font-family="system-ui, sans-serif" font-size="11">Оси X / Z / C · Дверь</text>
+      </svg>
     `
   };
   return diagrams[name] || '';
