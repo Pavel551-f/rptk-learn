@@ -1,5 +1,4 @@
 {
-  "appTitle": "CNC Lab · G-код и ЧПУ",
   "examplesPath": "./courses/examples-catalog.json",
   "systemFiles": {
     "fanuc": "./courses/systems-fanuc.json",
@@ -8,44 +7,44 @@
   },
   "courses": [
     {
-      "id": "fanuc-gcode-all",
+      "id": "fanuc-codes",
       "system": "fanuc",
-      "title": "G-код и M-коды (FANUC)",
+      "title": "G-код и М-коды (FANUC)",
       "subtitle": "Полный справочник G00-G99, циклы, M00-M99, схемы",
-      "dataPath": "./courses/g-code-basics/knowledge-base.json",
-      "status": "ready"
+      "status": "ready",
+      "dataPath": "./courses/fanuc-codes.json"
     },
     {
       "id": "fanuc-turning",
       "system": "fanuc",
       "title": "Токарная обработка (FANUC)",
       "subtitle": "Оси X/Z, G50/G96, G70-G76, G92, канавки и резьба",
-      "dataPath": "./courses/turning-cycles/knowledge-base.json",
-      "status": "ready"
+      "status": "ready",
+      "dataPath": "./courses/fanuc-turning.json"
     },
     {
       "id": "fanuc-milling",
       "system": "fanuc",
       "title": "Фрезерная обработка (FANUC)",
       "subtitle": "G17-G19, G40-G49, G73/G74/G76, циклы G80-G89",
-      "dataPath": "./courses/milling-basics/knowledge-base.json",
-      "status": "ready"
+      "status": "ready",
+      "dataPath": "./courses/fanuc-milling.json"
     },
     {
-      "id": "iso-gcode-all",
-      "system": "iso",
-      "title": "G-код и M-коды (ISO 6983)",
-      "subtitle": "Базовые кадры, плоскости, подачи, останов и схемы",
-      "dataPath": "./courses/g-code-basics/knowledge-base.json",
-      "status": "ready"
+      "id": "sinumerik-startup",
+      "system": "sinumerik-840d",
+      "title": "Пошаговое включение станка",
+      "subtitle": "От E-STOP и питания до готовности к работе",
+      "status": "ready",
+      "dataPath": "./courses/sinumerik-startup.json"
     },
     {
-      "id": "iso-turning-milling",
-      "system": "iso",
-      "title": "Токарка и фрезеровка (ISO)",
-      "subtitle": "Сравнение осей, корректоров, циклов и нюансов ISO",
-      "dataPath": "./courses/iso-turning-milling/knowledge-base.json",
-      "status": "ready"
+      "id": "sinumerik-turning",
+      "system": "sinumerik-840d",
+      "title": "Токарная обработка (SINUMERIK 840D)",
+      "subtitle": "Оси X/Z, ShopTurn, привязка инструмента и нуля детали",
+      "status": "ready",
+      "dataPath": "./courses/sinumerik-turning.json"
     }
   ]
 }
